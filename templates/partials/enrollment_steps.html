@@ -1,0 +1,57 @@
+{% comment %}Include with: {% include "partials/enrollment_steps.html" with step=2 %}{% endcomment %}
+<div class="flex items-center justify-center gap-0 mb-8 select-none">
+  {% for i, label in steps_list %}
+  {% empty %}
+  {% endfor %}
+  <!-- Step 1 -->
+  <div class="flex items-center">
+    <div class="flex flex-col items-center">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow transition-all
+        {% if step >= 1 %}text-white{% else %}text-gray-400 bg-gray-200{% endif %}"
+        style="{% if step >= 1 %}background:linear-gradient(135deg,#0a2342,#1a3a6e);{% endif %}">
+        {% if step > 1 %}
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        {% else %}1{% endif %}
+      </div>
+      <span class="text-xs mt-1 font-medium {% if step >= 1 %}text-blue-900{% else %}text-gray-400{% endif %}">Personal</span>
+    </div>
+    <div class="w-12 h-0.5 mx-1 mb-4 {% if step > 1 %}bg-blue-900{% else %}bg-gray-200{% endif %}"></div>
+  </div>
+  <!-- Step 2 -->
+  <div class="flex items-center">
+    <div class="flex flex-col items-center">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow transition-all
+        {% if step >= 2 %}text-white{% else %}text-gray-400 bg-gray-200{% endif %}"
+        style="{% if step >= 2 %}background:linear-gradient(135deg,#0a2342,#1a3a6e);{% endif %}">
+        {% if step > 2 %}
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        {% else %}2{% endif %}
+      </div>
+      <span class="text-xs mt-1 font-medium {% if step >= 2 %}text-blue-900{% else %}text-gray-400{% endif %}">Employment</span>
+    </div>
+    <div class="w-12 h-0.5 mx-1 mb-4 {% if step > 2 %}bg-blue-900{% else %}bg-gray-200{% endif %}"></div>
+  </div>
+  <!-- Step 3 -->
+  <div class="flex items-center">
+    <div class="flex flex-col items-center">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow transition-all
+        {% if step >= 3 %}text-white{% else %}text-gray-400 bg-gray-200{% endif %}"
+        style="{% if step >= 3 %}background:linear-gradient(135deg,#0a2342,#1a3a6e);{% endif %}">
+        {% if step > 3 %}
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        {% else %}3{% endif %}
+      </div>
+      <span class="text-xs mt-1 font-medium {% if step >= 3 %}text-blue-900{% else %}text-gray-400{% endif %}">Next of Kin</span>
+    </div>
+    <div class="w-12 h-0.5 mx-1 mb-4 {% if step > 3 %}bg-blue-900{% else %}bg-gray-200{% endif %}"></div>
+  </div>
+  <!-- Step 4 -->
+  <div class="flex flex-col items-center">
+    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow transition-all
+      {% if step >= 4 %}text-white{% else %}text-gray-400 bg-gray-200{% endif %}"
+      style="{% if step >= 4 %}background:linear-gradient(135deg,#c9a84c,#e6a817);{% endif %}">
+      4
+    </div>
+    <span class="text-xs mt-1 font-medium {% if step >= 4 %}text-yellow-700{% else %}text-gray-400{% endif %}">Verification</span>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+{% extends "portal/base.html" %}
+{% block title %}Application Records{% endblock %}
+{% block breadcrumb %}Application Records{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-xl font-extrabold mb-0.5" style="color:#0a2342;">Application Records</h1>
+  <p class="text-sm" style="color:#94a3b8;">Land disbursement applications from approved members</p>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-xl border shadow-sm p-4 mb-4" style="border-color:#e5eaf2;">
+  <form method="get" class="flex flex-wrap gap-3 items-end">
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:#64748b;">Search</label>
+      <input type="text" name="q" value="{{ search }}" placeholder="Ref no., applicant name…"
+             class="px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2 focus:ring-blue-200"
+             style="border-color:#d1d9e6;background:#fafcff;width:220px;" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:#64748b;">Status</label>
+      <select name="status" class="px-3 py-2 rounded-lg border text-sm outline-none"
+              style="border-color:#d1d9e6;background:#fafcff;">
+        <option value="">All Statuses</option>
+        <option value="pending"      {% if status_filter == 'pending'      %}selected{% endif %}>Pending</option>
+        <option value="under_review" {% if status_filter == 'under_review' %}selected{% endif %}>Under Review</option>
+        <option value="allocated"    {% if status_filter == 'allocated'    %}selected{% endif %}>Allocated</option>
+        <option value="rejected"     {% if status_filter == 'rejected'     %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold text-white shadow-sm"
+            style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">Filter</button>
+    {% if search or status_filter %}
+    <a href="{% url 'portal_applications_list' %}" class="px-4 py-2 rounded-lg text-sm font-medium border"
+       style="border-color:#d1d9e6;color:#64748b;">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-xl border shadow-sm overflow-hidden" style="border-color:#e5eaf2;">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr style="background:#f8fafc;border-bottom:1px solid #e5eaf2;">
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Ref No.</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Applicant</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Cooperative</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Plot Type</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Plot Size</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Location</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Status</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Date</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr class="border-b hover:bg-gray-50 transition-colors" style="border-color:#f1f5f9;">
+          <td class="px-5 py-3 font-mono text-xs font-bold" style="color:#1a3a6e;">{{ app.application_ref }}</td>
+          <td class="px-5 py-3 font-semibold" style="color:#0a2342;">{{ app.enrollment.full_name }}</td>
+          <td class="px-5 py-3">
+            <span class="px-2 py-0.5 rounded text-xs font-bold" style="background:#e8f0fe;color:#1a3a6e;">{{ app.enrollment.cooperative }}</span>
+          </td>
+          <td class="px-5 py-3 text-xs" style="color:#374151;">{{ app.plot_type }}</td>
+          <td class="px-5 py-3 text-xs" style="color:#374151;">{{ app.plot_size }}</td>
+          <td class="px-5 py-3 text-xs" style="color:#64748b;">{{ app.preferred_location }}</td>
+          <td class="px-5 py-3">
+            <span class="px-2 py-0.5 rounded text-xs font-semibold
+              {% if app.status == 'allocated'    %}bg-green-100 text-green-700
+              {% elif app.status == 'rejected'   %}bg-red-100 text-red-700
+              {% elif app.status == 'under_review' %}bg-blue-100 text-blue-700
+              {% else %}bg-amber-100 text-amber-700{% endif %}">
+              {{ app.get_status_display }}
+            </span>
+          </td>
+          <td class="px-5 py-3 text-xs" style="color:#94a3b8;">{{ app.date_applied|date:"d M Y" }}</td>
+          <td class="px-5 py-3">
+            <a href="{% url 'portal_application_detail' app.pk %}" class="text-xs font-semibold hover:underline" style="color:#1a3a6e;">View →</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" class="px-5 py-16 text-center text-sm" style="color:#94a3b8;">
+            <div class="flex flex-col items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" style="color:#d1d9e6;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              No application records found.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

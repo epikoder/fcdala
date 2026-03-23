@@ -1,0 +1,79 @@
+{% extends "portal/base.html" %}
+{% block title %}Application {{ application.application_ref }}{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'portal_applications_list' %}" class="hover:underline">Applications</a>
+  <span class="mx-2 text-base-content/30">/</span>
+  {{ application.application_ref }}
+{% endblock %}
+
+{% block content %}
+<div class="flex items-start justify-between mb-6">
+  <div>
+    <div class="flex items-center gap-3 mb-1">
+      <h1 class="text-2xl font-bold font-mono text-primary">{{ application.application_ref }}</h1>
+      <span class="badge {{ application.get_status_badge_class }} badge-md">{{ application.get_status_display }}</span>
+    </div>
+    <p class="text-sm text-base-content/50">Submitted {{ application.date_applied|date:"d F Y, g:i A" }}</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+  <!-- Application details -->
+  <div class="lg:col-span-2 space-y-4">
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h3 class="font-bold mb-4">Application Details</h3>
+        <div class="grid grid-cols-2 gap-4">
+          {% include "portal/_detail_field.html" with label="Plot Type" value=application.plot_type %}
+          {% include "portal/_detail_field.html" with label="Plot Size" value=application.plot_size %}
+          {% include "portal/_detail_field.html" with label="Preferred Location" value=application.preferred_location %}
+          {% include "portal/_detail_field.html" with label="Date Applied" value=application.date_applied|date:"d M Y" %}
+          {% if application.allocated_plot_no %}
+          {% include "portal/_detail_field.html" with label="Allocated Plot No." value=application.allocated_plot_no mono=True %}
+          {% include "portal/_detail_field.html" with label="Allocated Location" value=application.allocated_location %}
+          {% include "portal/_detail_field.html" with label="Date Allocated" value=application.date_allocated|date:"d M Y" %}
+          {% endif %}
+        </div>
+        {% if application.notes %}
+        <div class="mt-4">
+          <p class="text-xs text-base-content/50 font-medium mb-1">Notes</p>
+          <p class="text-sm text-base-content">{{ application.notes }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Applicant card -->
+  <div class="space-y-4">
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h3 class="font-bold mb-4">Applicant</h3>
+        <div class="space-y-3">
+          {% include "portal/_detail_field.html" with label="Name" value=application.enrollment.full_name %}
+          {% include "portal/_detail_field.html" with label="Email" value=application.enrollment.email %}
+          {% include "portal/_detail_field.html" with label="Cooperative" value=application.enrollment.cooperative %}
+          {% include "portal/_detail_field.html" with label="CMN" value=application.enrollment.cmn mono=True %}
+          {% include "portal/_detail_field.html" with label="PF No." value=application.enrollment.pf_no mono=True %}
+        </div>
+        <div class="mt-4">
+          <a href="{% url 'portal_enrollment_detail' application.enrollment.pk %}" class="btn btn-outline btn-sm w-full">
+            View Enrollment →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="mt-6">
+  <a href="{% url 'portal_applications_list' %}" class="btn btn-ghost btn-sm gap-1">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back to list
+  </a>
+</div>
+{% endblock %}

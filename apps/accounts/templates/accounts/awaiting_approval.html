@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Awaiting Approval — {{ PROJECT_CONFIG.PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-4rem)] bg-base-200 flex items-center justify-center px-4 py-12">
+  <div class="max-w-lg w-full text-center">
+
+    <!-- Animated icon -->
+    <div class="flex justify-center mb-6">
+      <div class="relative">
+        <div class="w-24 h-24 rounded-full bg-warning/20 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <span class="absolute -top-1 -right-1 flex h-4 w-4">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-4 w-4 bg-warning"></span>
+        </span>
+      </div>
+    </div>
+
+    <h1 class="text-2xl font-bold text-base-content mb-2">Enrollment Submitted</h1>
+    <p class="text-base-content/60 mb-8">Your enrollment has been received and is pending review by our administrators.</p>
+
+    <!-- Status card -->
+    <div class="card bg-base-100 shadow-lg border border-base-300 mb-6">
+      <div class="card-body p-6 text-left">
+        <h3 class="font-semibold text-base-content mb-4">What happens next?</h3>
+        <ul class="space-y-4">
+          <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-success/20 text-success flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-sm">Enrollment Submitted</p>
+              <p class="text-xs text-base-content/50">Your information has been recorded successfully.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-warning/20 text-warning flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-sm">Admin Verification <span class="badge badge-warning badge-xs ml-1">In Progress</span></p>
+              <p class="text-xs text-base-content/50">An administrator will verify your cooperative membership and documents.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-base-300 text-base-content/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-sm text-base-content/50">Receive Login Credentials</p>
+              <p class="text-xs text-base-content/50">Upon approval, your email and temporary password will be sent to you.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="alert text-sm mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <span>Keep an eye on your email inbox. You will be notified once your enrollment is approved or if further information is required.</span>
+    </div>
+
+    <a href="{% url 'welcome' %}" class="btn btn-outline btn-sm">Return to Home</a>
+  </div>
+</div>
+{% endblock %}

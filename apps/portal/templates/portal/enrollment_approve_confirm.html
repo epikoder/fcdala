@@ -1,0 +1,46 @@
+{% extends "portal/base.html" %}
+{% block title %}Approve Enrollment{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'portal_enrollment_list' %}" class="hover:underline">Enrollment Records</a>
+  <span class="mx-2 text-base-content/30">/</span>
+  <a href="{% url 'portal_enrollment_detail' enrollment.pk %}" class="hover:underline">{{ enrollment.full_name }}</a>
+  <span class="mx-2 text-base-content/30">/</span> Approve
+{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto py-8">
+  <div class="card bg-base-100 border border-base-300 shadow">
+    <div class="card-body p-8 text-center">
+      <div class="w-16 h-16 rounded-full bg-success/20 flex items-center justify-center mx-auto mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold text-base-content mb-2">Approve Enrollment?</h2>
+      <p class="text-base-content/60 text-sm mb-1">
+        You are about to approve the enrollment of:
+      </p>
+      <p class="font-bold text-base-content mb-1">{{ enrollment.full_name }}</p>
+      <p class="text-sm text-base-content/50 mb-6">{{ enrollment.email }} &nbsp;·&nbsp; {{ enrollment.cooperative }} / {{ enrollment.cmn }}</p>
+
+      <div class="alert alert-info text-sm text-left mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>A user account will be created and login credentials will be emailed to <strong>{{ enrollment.email }}</strong>.</span>
+      </div>
+
+      <form method="post" class="flex gap-3 justify-center">
+        {% csrf_token %}
+        <a href="{% url 'portal_enrollment_detail' enrollment.pk %}" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-success gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          Confirm Approval
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

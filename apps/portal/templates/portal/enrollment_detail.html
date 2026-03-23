@@ -1,0 +1,141 @@
+{% extends "portal/base.html" %}
+{% block title %}Enrollment #{{ enrollment.pk }}{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'portal_enrollment_list' %}" class="hover:underline">Enrollment Records</a>
+  <span class="mx-2 text-base-content/30">/</span>
+  {{ enrollment.full_name }}
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+  <div>
+    <div class="flex items-center gap-3 mb-1">
+      <h1 class="text-2xl font-bold text-base-content">{{ enrollment.full_name }}</h1>
+      <span class="badge {{ enrollment.get_status_badge_class }} badge-md">{{ enrollment.get_status_display }}</span>
+    </div>
+    <p class="text-sm text-base-content/50">Enrolled {{ enrollment.created_at|date:"d F Y, g:i A" }} &nbsp;·&nbsp; ID #{{ enrollment.pk }}</p>
+  </div>
+  {% if enrollment.status == 'pending' %}
+  <div class="flex gap-2 flex-shrink-0">
+    <a href="{% url 'portal_approve' enrollment.pk %}" class="btn btn-success btn-sm gap-1">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      Approve
+    </a>
+    <a href="{% url 'portal_reject' enrollment.pk %}" class="btn btn-error btn-outline btn-sm gap-1">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+      Reject
+    </a>
+  </div>
+  {% endif %}
+  {% if enrollment.status == 'rejected' and enrollment.rejection_reason %}
+  <div class="alert alert-error text-sm max-w-sm">
+    <strong>Rejection reason:</strong> {{ enrollment.rejection_reason }}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Details accordion -->
+<div class="space-y-3">
+
+  <!-- Step 1 -->
+  <div class="collapse collapse-arrow bg-base-100 border border-base-300 shadow-sm">
+    <input type="checkbox" checked />
+    <div class="collapse-title font-semibold text-sm flex items-center gap-2">
+      <span class="badge badge-primary badge-sm">Step 1</span> Personal Information
+    </div>
+    <div class="collapse-content">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+        {% include "portal/_detail_field.html" with label="Full Name" value=enrollment.full_name %}
+        {% include "portal/_detail_field.html" with label="Email" value=enrollment.email %}
+        {% include "portal/_detail_field.html" with label="Phone" value=enrollment.phone %}
+        {% include "portal/_detail_field.html" with label="Membership" value=enrollment.membership|capfirst %}
+        {% include "portal/_detail_field.html" with label="Cooperative" value=enrollment.cooperative %}
+        {% include "portal/_detail_field.html" with label="CMN" value=enrollment.cmn mono=True %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="collapse collapse-arrow bg-base-100 border border-base-300 shadow-sm">
+    <input type="checkbox" checked />
+    <div class="collapse-title font-semibold text-sm flex items-center gap-2">
+      <span class="badge badge-secondary badge-sm">Step 2</span> Employment Details
+    </div>
+    <div class="collapse-content">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+        {% include "portal/_detail_field.html" with label="PF No." value=enrollment.pf_no mono=True %}
+        {% include "portal/_detail_field.html" with label="Department" value=enrollment.department %}
+        {% include "portal/_detail_field.html" with label="Grade Level" value=enrollment.grade_level %}
+        {% include "portal/_detail_field.html" with label="IPPIS No." value=enrollment.ippis_no mono=True %}
+        {% include "portal/_detail_field.html" with label="Housing Mortgage No." value=enrollment.housing_mortgage_no|default:"—" %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="collapse collapse-arrow bg-base-100 border border-base-300 shadow-sm">
+    <input type="checkbox" />
+    <div class="collapse-title font-semibold text-sm flex items-center gap-2">
+      <span class="badge badge-accent badge-sm">Step 3</span> Next of Kin
+    </div>
+    <div class="collapse-content">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+        {% include "portal/_detail_field.html" with label="Name" value=enrollment.nok_name %}
+        {% include "portal/_detail_field.html" with label="Phone" value=enrollment.nok_phone %}
+        {% include "portal/_detail_field.html" with label="Relationship" value=enrollment.nok_relationship|capfirst %}
+        {% include "portal/_detail_field.html" with label="Address" value=enrollment.nok_address %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="collapse collapse-arrow bg-base-100 border border-base-300 shadow-sm">
+    <input type="checkbox" />
+    <div class="collapse-title font-semibold text-sm flex items-center gap-2">
+      <span class="badge badge-neutral badge-sm">Step 4</span> Identity Verification
+    </div>
+    <div class="collapse-content">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+        {% include "portal/_detail_field.html" with label="ID Type" value=enrollment.id_card_type|upper %}
+        {% include "portal/_detail_field.html" with label="ID Number" value=enrollment.id_card_number mono=True %}
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        {% if enrollment.id_card_upload %}
+        <div>
+          <p class="text-xs text-base-content/50 font-medium mb-2">ID Card Upload</p>
+          <a href="{{ enrollment.id_card_upload.url }}" target="_blank"
+             class="btn btn-outline btn-sm gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13l-3 3m0 0l-3-3m3 3V8m0 13a9 9 0 110-18 9 9 0 010 18z"/>
+            </svg>
+            View ID Document
+          </a>
+        </div>
+        {% endif %}
+        {% if enrollment.face_capture %}
+        <div>
+          <p class="text-xs text-base-content/50 font-medium mb-2">Photo / Face Capture</p>
+          <img src="{{ enrollment.face_capture.url }}" alt="Face capture"
+               class="w-28 h-28 rounded-xl object-cover border border-base-300 shadow" />
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="mt-6">
+  <a href="{% url 'portal_enrollment_list' %}" class="btn btn-ghost btn-sm gap-1">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back to list
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>
+			{% block title %}{{ PROJECT_CONFIG.PROJECT_NAME }}{% endblock %}
+		</title>
+		<link
+			href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css"
+			rel="stylesheet"
+			type="text/css"
+		/>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<style>
+			body {
+				background: #f0f4f8;
+			}
+			.site-navbar {
+				background: #fff;
+				border-bottom: 1px solid #e5eaf2;
+			}
+			.site-footer {
+				background: #fff;
+				border-top: 1px solid #e5eaf2;
+			}
+			.btn-navy {
+				background: linear-gradient(135deg, #0a2342, #1a3a6e);
+				color: #fff;
+				border: none;
+			}
+			.btn-navy:hover {
+				opacity: 0.9;
+			}
+			.btn-gold {
+				background: linear-gradient(135deg, #c9a84c, #e6c860);
+				color: #1a1a1a;
+				border: none;
+			}
+		</style>
+		{% block extra_head %}{% endblock %}
+	</head>
+	<body class="min-h-screen flex flex-col">
+		{% block navbar %}
+		<nav
+			class="site-navbar px-4 lg:px-10 h-14 flex items-center justify-between shadow-sm"
+		>
+			<a href="{% url 'welcome' %}" class="flex items-center gap-2.5">
+				<div
+					class="w-8 h-8 rounded-full border border-yellow-400/60 flex items-center justify-center shrink-0"
+					style="
+						background: linear-gradient(135deg, #0a2342, #1a3a6e);
+					"
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						class="w-4 h-4 text-yellow-400"
+						fill="currentColor"
+						viewBox="0 0 24 24"
+					>
+						<path
+							d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"
+						/>
+					</svg>
+				</div>
+				<span
+					class="font-extrabold text-sm hidden sm:block"
+					style="color: #0a2342"
+					>{{ PROJECT_CONFIG.PROJECT_NAME }}</span
+				>
+			</a>
+			<div class="flex items-center gap-2">
+				{% if user.is_authenticated %} {% if user.is_staff %}
+				<a
+					href="{% url 'portal_dashboard' %}"
+					class="text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+					style="color: #0a2342"
+					>Portal</a
+				>
+				{% else %}
+				<a
+					href="{% url 'dashboard' %}"
+					class="text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+					style="color: #0a2342"
+					>Dashboard</a
+				>
+				{% endif %}
+				<a
+					href="{% url 'logout' %}"
+					class="text-sm font-medium px-3 py-1.5 rounded-lg border transition-colors hover:bg-gray-50"
+					style="color: #0a2342; border-color: #d1d9e6"
+					>Logout</a
+				>
+				{% else %}
+				<a
+					href="{% url 'login' %}"
+					class="text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+					style="color: #0a2342"
+					>Login</a
+				>
+				<a
+					href="{% url 'enrollment_step1' %}"
+					class="text-sm font-bold px-4 py-1.5 rounded-lg text-white shadow transition-all hover:opacity-90"
+					style="
+						background: linear-gradient(135deg, #0a2342, #1a3a6e);
+					"
+					>Enroll</a
+				>
+				{% endif %}
+			</div>
+		</nav>
+		{% endblock %} {% if messages %}
+		<div class="px-4 lg:px-10 pt-4 space-y-2">
+			{% for message in messages %}
+			<div
+				class="px-4 py-3 rounded-lg text-sm font-medium {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200 {% elif message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200 {% elif message.tags == 'warning' %}bg-amber-50 text-amber-700 border border-amber-200 {% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}"
+			>
+				{{ message }}
+			</div>
+			{% endfor %}
+		</div>
+		{% endif %}
+
+		<main class="flex-1">{% block content %}{% endblock %}</main>
+
+		<footer
+			class="site-footer py-3 px-6 text-center text-xs"
+			style="color: #94a3b8"
+		>
+			© {% now "Y" %} {{ PROJECT_CONFIG.PROJECT_FULL_NAME }} &nbsp;·&nbsp;
+			All rights reserved &nbsp;·&nbsp; {{ PROJECT_CONFIG.SUPPORT_EMAIL }}
+		</footer>
+	</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "portal/base.html" %}
+{% block title %}Reject Enrollment{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'portal_enrollment_list' %}" class="hover:underline">Enrollment Records</a>
+  <span class="mx-2 text-base-content/30">/</span>
+  <a href="{% url 'portal_enrollment_detail' enrollment.pk %}" class="hover:underline">{{ enrollment.full_name }}</a>
+  <span class="mx-2 text-base-content/30">/</span> Reject
+{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto py-8">
+  <div class="card bg-base-100 border border-base-300 shadow">
+    <div class="card-body p-8">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-error/20 flex items-center justify-center mx-auto mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-base-content mb-1">Reject Enrollment?</h2>
+        <p class="font-semibold text-base-content">{{ enrollment.full_name }}</p>
+        <p class="text-sm text-base-content/50">{{ enrollment.email }} &nbsp;·&nbsp; {{ enrollment.cooperative }} / {{ enrollment.cmn }}</p>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-control mb-6">
+          <label class="label"><span class="label-text font-medium">Reason for Rejection <span class="text-base-content/40 font-normal text-xs">(optional)</span></span></label>
+          <textarea name="reason" rows="3" placeholder="Provide a reason, e.g. unverified CMN, incomplete documents…"
+            class="textarea textarea-bordered w-full"></textarea>
+        </div>
+        <div class="flex gap-3 justify-end">
+          <a href="{% url 'portal_enrollment_detail' enrollment.pk %}" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-error gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Confirm Rejection
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

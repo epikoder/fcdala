@@ -1,0 +1,5 @@
+{% comment %}Reusable field display. Usage: {% include "portal/_detail_field.html" with label="Name" value=enrollment.full_name %}{% endcomment %}
+<div>
+  <p class="text-xs text-base-content/50 font-medium mb-0.5">{{ label }}</p>
+  <p class="text-sm text-base-content {% if mono %}font-mono{% endif %}">{{ value|default:"—" }}</p>
+</div>
