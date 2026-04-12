@@ -1,0 +1,70 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ record.name }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'portal_staff_list' %}" class="hover:underline">Staff Records</a> / {{ record.pf_no }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+  <div class="mb-5 flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-extrabold mb-0.5" style="color:#0a2342;">{{ record.name }}</h1>
+      <p class="text-sm font-mono" style="color:#94a3b8;">{{ record.pf_no }}</p>
+    </div>
+    {% if record.linked_user %}
+    <span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 shrink-0">Account Created</span>
+    {% else %}
+    <span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-500 shrink-0">No Account</span>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- Allocation Details -->
+    <div class="bg-white rounded-xl border shadow-sm p-5" style="border-color:#e5eaf2;">
+      <p class="text-xs font-semibold uppercase tracking-wide mb-4" style="color:#94a3b8;">Allocation Details</p>
+      <dl class="space-y-3 text-sm">
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Membership No.</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.membership_no|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Grade Level</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.grade_level|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Cooperative</dt><dd><span class="px-2 py-0.5 rounded text-xs font-bold" style="background:#e8f0fe;color:#1a3a6e;">{{ record.cooperative|default:"—" }}</span></dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Land Use</dt><dd class="font-semibold text-right max-w-xs" style="color:#0a2342;">{{ record.land_use|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Plot No.</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.plot_no|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Street No.</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.street_no|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Plot Size</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.plot_size|default:"—" }} sq m</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">House No.</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.house_no|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt style="color:#94a3b8;">Location</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.location|default:"—" }}</dd></div>
+      </dl>
+    </div>
+
+    <!-- Remarks & Account -->
+    <div class="space-y-4">
+      <div class="bg-white rounded-xl border shadow-sm p-5" style="border-color:#e5eaf2;">
+        <p class="text-xs font-semibold uppercase tracking-wide mb-4" style="color:#94a3b8;">Remarks</p>
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Subscribed</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.remarks_subscribed|default:"—" }}</dd></div>
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Audit</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.remarks_audit|default:"—" }}</dd></div>
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Allocated</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.remarks_allocated|default:"—" }}</dd></div>
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Received</dt><dd class="font-semibold" style="color:#0a2342;">{{ record.remarks_received|default:"—" }}</dd></div>
+        </dl>
+      </div>
+      <div class="bg-white rounded-xl border shadow-sm p-5" style="border-color:#e5eaf2;">
+        <p class="text-xs font-semibold uppercase tracking-wide mb-4" style="color:#94a3b8;">System Account</p>
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Phone</dt><dd class="font-mono font-semibold" style="color:#0a2342;">{{ record.phone|default:"—" }}</dd></div>
+          <div class="flex justify-between"><dt style="color:#94a3b8;">User Account</dt>
+            <dd>{% if record.linked_user %}<span class="text-green-600 font-semibold">{{ record.linked_user.phone }}</span>{% else %}<span style="color:#94a3b8;">Not created</span>{% endif %}</dd>
+          </div>
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Profile Complete</dt>
+            <dd>{% if record.linked_user and record.linked_user.profile_complete %}<span class="text-green-600 font-semibold">Yes</span>{% else %}<span style="color:#94a3b8;">No</span>{% endif %}</dd>
+          </div>
+          <div class="flex justify-between"><dt style="color:#94a3b8;">Imported</dt><dd style="color:#94a3b8;">{{ record.imported_at|date:"d M Y" }}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <a href="{% url 'portal_staff_list' %}" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      Back to Staff Records
+    </a>
+  </div>
+</div>
+{% endblock %}

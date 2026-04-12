@@ -1,46 +1,96 @@
-import secrets
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import authenticate, login, logout
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, logout
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.conf import settings
+from django_hosts.resolvers import reverse_host
 
-from .models import EnrollmentRecord, User
+from .models import EnrollmentRecord, User, StaffRecord, normalize_phone
 from .forms import (
+    PhoneLoginForm,
+    OTPForm,
     EnrollmentStep1Form,
     EnrollmentStep2Form,
     EnrollmentStep3Form,
     EnrollmentStep4Form,
 )
+from .otp import generate_otp, verify_otp
+from .sms import send_otp_sms
 
 
-def _post_login_redirect(user):
-    """Return the correct redirect after login based on user role."""
+# ── Routing helper ───────────────────────────────────────────────────────────
+
+def _build_url(host_name, path, request):
+    scheme = request.scheme
+    host = reverse_host(host_name)
+    port = request.get_port()
+    default_port = "443" if scheme == "https" else "80"
+    port_suffix = f":{port}" if port != default_port else ""
+    return f"{scheme}://{host}{port_suffix}{path}"
+
+
+def _post_login_redirect(user, request):
     if user.is_staff:
-        return "portal_dashboard"
+        return _build_url("admin", "/", request)
+    if not user.profile_complete:
+        return "onboarding_step1"
     return "dashboard"
 
 
+# ── Public pages ─────────────────────────────────────────────────────────────
+
 def welcome(request):
     if request.user.is_authenticated:
-        return redirect(_post_login_redirect(request.user))
+        return redirect(_post_login_redirect(request.user, request))
     return render(request, "accounts/welcome.html")
 
 
+# ── OTP Login (step 1: phone) ─────────────────────────────────────────────────
+
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect(_post_login_redirect(request.user))
+        return redirect(_post_login_redirect(request.user, request))
     if request.method == "POST":
-        email = request.POST.get("email", "").strip()
-        password = request.POST.get("password", "")
-        user = authenticate(request, username=email, password=password)
-        if user is None:
-            messages.error(request, "Invalid email or password.")
-        elif not user.is_active:
-            messages.error(request, "Your account is not yet active. Please await admin approval.")
-        else:
-            login(request, user)
-            return redirect(_post_login_redirect(user))
-    return render(request, "accounts/login.html")
+        form = PhoneLoginForm(request.POST)
+        if form.is_valid():
+            phone = form.cleaned_data["phone"]
+            if not User.objects.filter(phone=phone).exists():
+                form.add_error("phone", "No account found for this phone number.")
+            else:
+                token = generate_otp(phone)
+                send_otp_sms(phone, token)
+                request.session["otp_phone"] = phone
+                return redirect("otp_verify")
+    else:
+        form = PhoneLoginForm()
+    return render(request, "accounts/login.html", {"form": form})
+
+
+# ── OTP Login (step 2: verify code) ──────────────────────────────────────────
+
+def otp_verify(request):
+    phone = request.session.get("otp_phone")
+    if not phone:
+        return redirect("login")
+
+    if request.method == "POST":
+        form = OTPForm(request.POST)
+        if form.is_valid():
+            token = form.cleaned_data["token"]
+            if verify_otp(phone, token):
+                try:
+                    user = User.objects.get(phone=phone)
+                except User.DoesNotExist:
+                    messages.error(request, "Account not found.")
+                    return redirect("login")
+                del request.session["otp_phone"]
+                login(request, user)
+                return redirect(_post_login_redirect(user, request))
+            else:
+                form.add_error("token", "Invalid or expired code. Please try again.")
+    else:
+        form = OTPForm()
+    return render(request, "accounts/otp_verify.html", {"form": form, "phone": phone})
 
 
 def logout_view(request):
@@ -48,91 +98,127 @@ def logout_view(request):
     return redirect("welcome")
 
 
+# ── Authenticated user dashboard ──────────────────────────────────────────────
+
+@login_required(login_url="/login/")
 def dashboard(request):
-    if not request.user.is_authenticated:
-        return redirect("login")
     if request.user.is_staff:
-        return redirect("portal_dashboard")
-    return render(request, "accounts/dashboard.html")
+        return redirect(_build_url("admin", "/", request))
+    if not request.user.profile_complete:
+        return redirect("onboarding_step1")
+    enrollment = getattr(request.user, "enrollment", None)
+    return render(request, "accounts/dashboard.html", {"enrollment": enrollment})
 
 
-# ── Enrollment wizard ────────────────────────────────────────────────────────
+# ── Onboarding wizard (for imported staff on first login) ────────────────────
 
-def _get_enrollment(request):
-    """Return the in-progress enrollment from the session, or None."""
-    eid = request.session.get("enrollment_id")
-    if eid:
-        try:
-            return EnrollmentRecord.objects.get(pk=eid)
-        except EnrollmentRecord.DoesNotExist:
-            del request.session["enrollment_id"]
-    return None
+def _require_incomplete_profile(request):
+    """Returns (user, None) if ok, or (None, redirect) to abort."""
+    if not request.user.is_authenticated:
+        return None, redirect("login")
+    if request.user.profile_complete:
+        return None, redirect("dashboard")
+    return request.user, None
 
 
-def enrollment_step1(request):
-    enrollment = _get_enrollment(request)
+def _get_or_create_enrollment(user):
+    try:
+        return user.enrollment
+    except EnrollmentRecord.DoesNotExist:
+        pass
+    staff = getattr(user, "staff_record", None)
+    record = EnrollmentRecord(linked_user=user, phone=user.phone)
+    if staff:
+        record.pf_no = staff.pf_no
+        record.cooperative = staff.cooperative
+        record.cmn = staff.membership_no
+        record.grade_level = staff.grade_level
+    record.first_name = ""
+    record.last_name = ""
+    record.save()
+    return record
+
+
+@login_required(login_url="/login/")
+def onboarding_step1(request):
+    user, redir = _require_incomplete_profile(request)
+    if redir:
+        return redir
+    enrollment = _get_or_create_enrollment(user)
     if request.method == "POST":
         form = EnrollmentStep1Form(request.POST, instance=enrollment)
         if form.is_valid():
-            record = form.save(commit=False)
-            record.step_completed = max(record.step_completed, 1)
-            record.save()
-            request.session["enrollment_id"] = record.pk
-            return redirect("enrollment_step2")
+            rec = form.save(commit=False)
+            rec.step_completed = max(rec.step_completed, 1)
+            rec.linked_user = user
+            rec.save()
+            return redirect("onboarding_step2")
     else:
         form = EnrollmentStep1Form(instance=enrollment)
-    return render(request, "accounts/enrollment_step1.html", {"form": form, "step": 1})
+    return render(request, "accounts/onboarding_step1.html", {"form": form, "enrollment": enrollment, "step": 1})
 
 
-def enrollment_step2(request):
-    enrollment = _get_enrollment(request)
-    if not enrollment or enrollment.step_completed < 1:
-        return redirect("enrollment_step1")
+@login_required(login_url="/login/")
+def onboarding_step2(request):
+    user, redir = _require_incomplete_profile(request)
+    if redir:
+        return redir
+    enrollment = _get_or_create_enrollment(user)
+    if enrollment.step_completed < 1:
+        return redirect("onboarding_step1")
     if request.method == "POST":
         form = EnrollmentStep2Form(request.POST, instance=enrollment)
         if form.is_valid():
-            record = form.save(commit=False)
-            record.step_completed = max(record.step_completed, 2)
-            record.save()
-            return redirect("enrollment_step3")
+            rec = form.save(commit=False)
+            rec.step_completed = max(rec.step_completed, 2)
+            rec.save()
+            return redirect("onboarding_step3")
     else:
         form = EnrollmentStep2Form(instance=enrollment)
-    return render(request, "accounts/enrollment_step2.html", {"form": form, "step": 2, "enrollment": enrollment})
+    return render(request, "accounts/onboarding_step2.html", {"form": form, "enrollment": enrollment, "step": 2})
 
 
-def enrollment_step3(request):
-    enrollment = _get_enrollment(request)
-    if not enrollment or enrollment.step_completed < 2:
-        return redirect("enrollment_step1")
+@login_required(login_url="/login/")
+def onboarding_step3(request):
+    user, redir = _require_incomplete_profile(request)
+    if redir:
+        return redir
+    enrollment = _get_or_create_enrollment(user)
+    if enrollment.step_completed < 2:
+        return redirect("onboarding_step1")
     if request.method == "POST":
         form = EnrollmentStep3Form(request.POST, instance=enrollment)
         if form.is_valid():
-            record = form.save(commit=False)
-            record.step_completed = max(record.step_completed, 3)
-            record.save()
-            return redirect("enrollment_step4")
+            rec = form.save(commit=False)
+            rec.step_completed = max(rec.step_completed, 3)
+            rec.save()
+            return redirect("onboarding_step4")
     else:
         form = EnrollmentStep3Form(instance=enrollment)
-    return render(request, "accounts/enrollment_step3.html", {"form": form, "step": 3, "enrollment": enrollment})
+    return render(request, "accounts/onboarding_step3.html", {"form": form, "enrollment": enrollment, "step": 3})
 
 
-def enrollment_step4(request):
-    enrollment = _get_enrollment(request)
-    if not enrollment or enrollment.step_completed < 3:
-        return redirect("enrollment_step1")
+@login_required(login_url="/login/")
+def onboarding_step4(request):
+    user, redir = _require_incomplete_profile(request)
+    if redir:
+        return redir
+    enrollment = _get_or_create_enrollment(user)
+    if enrollment.step_completed < 3:
+        return redirect("onboarding_step1")
     if request.method == "POST":
         form = EnrollmentStep4Form(request.POST, request.FILES, instance=enrollment)
         if form.is_valid():
-            record = form.save(commit=False)
-            record.step_completed = 4
-            record.status = "pending"
-            record.save()
-            del request.session["enrollment_id"]
-            return redirect("awaiting_approval")
+            rec = form.save(commit=False)
+            rec.step_completed = 4
+            rec.status = "approved"
+            rec.save()
+            user.profile_complete = True
+            user.save(update_fields=["profile_complete"])
+            messages.success(request, "Profile completed successfully. Welcome!")
+            return redirect("dashboard")
     else:
         form = EnrollmentStep4Form(instance=enrollment)
-    return render(request, "accounts/enrollment_step4.html", {"form": form, "step": 4, "enrollment": enrollment})
+    return render(request, "accounts/onboarding_step4.html", {"form": form, "enrollment": enrollment, "step": 4})
 
 
-def awaiting_approval(request):
-    return render(request, "accounts/awaiting_approval.html")

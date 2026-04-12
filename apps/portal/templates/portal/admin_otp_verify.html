@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Code — {{ PROJECT_CONFIG.PROJECT_NAME }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div class="min-h-screen flex items-center justify-center px-4" style="background:#f0f4f8;">
+  <div class="w-full max-w-md">
+
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+      <!-- Header -->
+      <div class="px-8 pt-8 pb-6 text-center" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+        <div class="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center"
+             style="background:rgba(255,255,255,0.12);border:2px solid rgba(230,200,96,0.6);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" style="color:#e6c860;" fill="none"
+               viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold text-white mb-1">Verify Your Identity</h1>
+        <p class="text-blue-200 text-sm">A 6-digit code was sent to</p>
+        <p class="text-yellow-300 font-semibold text-sm mt-1">{{ phone }}</p>
+      </div>
+
+      <div class="px-8 py-8">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-3 rounded-lg text-sm font-medium bg-red-50 text-red-700 border border-red-200">
+          {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-6">
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-2 text-center"
+                   style="color:#374151;">Enter Code</label>
+            <input type="text" name="token" maxlength="6" autocomplete="one-time-code"
+                   placeholder="6-digit code"
+                   class="w-full px-4 py-3 border rounded-lg text-sm text-center tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   style="border-color:#d1d9e6;font-size:1.25rem;letter-spacing:0.4em;"/>
+            {% if form.token.errors %}
+            <p class="text-red-500 text-xs mt-2 text-center">{{ form.token.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <button type="submit"
+                  class="w-full py-3 rounded-lg font-bold text-sm text-white shadow-md transition-all hover:opacity-90"
+                  style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+            Verify &amp; Sign In
+          </button>
+        </form>
+
+        <div class="mt-5 text-center">
+          <a href="{% url 'admin_login' %}"
+             class="text-sm text-gray-400 hover:text-gray-600 inline-flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back — use a different number
+          </a>
+        </div>
+
+        <p class="text-center text-xs text-gray-400 mt-6">
+          Code expires in 10 minutes. Check your SMS.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

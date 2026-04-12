@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Complete Profile — Step 1 — {{ PROJECT_CONFIG.PROJECT_NAME }}{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex" style="background:#f0f4f8;">
+  <!-- Sidebar -->
+  <div class="hidden lg:flex lg:w-72 shrink-0 flex-col p-8 relative overflow-hidden"
+       style="background:linear-gradient(160deg,#0a2342 0%,#1a3a6e 100%);">
+    <div class="absolute inset-0 opacity-5" style="background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
+    <div class="relative">
+      <div class="flex items-center gap-2 mb-12">
+        <div class="w-9 h-9 rounded-full border border-yellow-400/60 flex items-center justify-center bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/></svg>
+        </div>
+        <span class="font-bold text-white text-sm">{{ PROJECT_CONFIG.PROJECT_NAME }}</span>
+      </div>
+      <h2 class="text-white font-bold text-lg mb-1">Complete Your Profile</h2>
+      <p class="text-blue-200 text-xs mb-8 leading-relaxed">Welcome! Please complete your profile to access the portal.</p>
+      <div class="space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-7 h-7 rounded-full bg-yellow-400 text-yellow-900 flex items-center justify-center shrink-0 text-xs font-bold">1</div>
+          <div><p class="text-white text-sm font-semibold">Personal Info</p><p class="text-blue-300 text-xs">Name, contact & cooperative</p></div>
+        </div>
+        <div class="flex items-start gap-3 opacity-40">
+          <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold text-white">2</div>
+          <div><p class="text-white text-sm font-semibold">Employment</p><p class="text-blue-300 text-xs">PF No., department, grade</p></div>
+        </div>
+        <div class="flex items-start gap-3 opacity-40">
+          <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold text-white">3</div>
+          <div><p class="text-white text-sm font-semibold">Next of Kin</p><p class="text-blue-300 text-xs">Emergency contact details</p></div>
+        </div>
+        <div class="flex items-start gap-3 opacity-40">
+          <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xs font-bold text-white">4</div>
+          <div><p class="text-white text-sm font-semibold">Verification</p><p class="text-blue-300 text-xs">ID upload & photo</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 flex flex-col">
+    <div class="px-6 lg:px-10 py-4 bg-white border-b flex items-center justify-between shadow-sm">
+      <div class="lg:hidden font-bold text-sm" style="color:#0a2342;">{{ PROJECT_CONFIG.PROJECT_NAME }}</div>
+      {% include "partials/enrollment_steps.html" with step=1 %}
+      <div class="text-xs text-gray-400 hidden lg:block">Step 1 of 4</div>
+    </div>
+
+    <div class="flex-1 px-6 lg:px-10 py-8 overflow-y-auto">
+      <div class="max-w-2xl mx-auto">
+        <div class="mb-6">
+          <h1 class="text-xl font-extrabold mb-1" style="color:#0a2342;">Personal Information</h1>
+          <p class="text-gray-500 text-sm">Your identity and cooperative membership details</p>
+        </div>
+
+        {% if enrollment.pf_no %}
+        <div class="mb-5 p-3 rounded-lg text-xs flex items-center gap-2" style="background:#e8f0fe;border-left:3px solid #1a3a6e;color:#1a3a6e;">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Some fields have been pre-filled from your staff record. Please verify and complete the rest.
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate class="space-y-0">
+          {% csrf_token %}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">First Name <span class="text-red-500">*</span></label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.first_name.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">Middle Name</label>
+              {{ form.middle_name }}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">Last Name <span class="text-red-500">*</span></label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<p class="text-red-500 text-xs mt-1">{{ form.last_name.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">Email Address</label>
+              {{ form.email }}
+              {% if form.email.errors %}<p class="text-red-500 text-xs mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">Phone Number</label>
+              <input type="text" value="{{ request.user.phone }}" disabled
+                class="w-full px-4 py-2.5 rounded-lg border text-sm bg-gray-50" style="border-color:#d1d9e6;color:#94a3b8;" />
+            </div>
+          </div>
+          <div class="my-6 border-t pt-6">
+            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4">Cooperative Details</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">Membership Type <span class="text-red-500">*</span></label>
+                {{ form.membership }}
+                {% if form.membership.errors %}<p class="text-red-500 text-xs mt-1">{{ form.membership.errors.0 }}</p>{% endif %}
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">Cooperative <span class="text-red-500">*</span></label>
+                {{ form.cooperative }}
+                {% if form.cooperative.errors %}<p class="text-red-500 text-xs mt-1">{{ form.cooperative.errors.0 }}</p>{% endif %}
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">CMN</label>
+                {{ form.cmn }}
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end items-center pt-4 border-t">
+            <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-white shadow transition-all hover:opacity-90"
+                    style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+              Continue
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

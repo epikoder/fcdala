@@ -3,14 +3,26 @@
 {% block breadcrumb %}Collection Records{% endblock %}
 
 {% block content %}
-<div class="mb-6">
-  <h1 class="text-xl font-extrabold mb-0.5" style="color:#0a2342;">Collection Records</h1>
-  <p class="text-sm" style="color:#94a3b8;">Payments received from applicants</p>
+<div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+  <div>
+    <h1 class="text-xl font-extrabold mb-0.5" style="color:#0a2342;">
+      {% if show_archived %}Archived{% else %}Active{% endif %} Collection Records
+    </h1>
+    <p class="text-sm" style="color:#94a3b8;">Payments received from applicants</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'portal_collections_list' %}"
+       class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors {% if not show_archived %}text-white{% else %}hover:bg-gray-50{% endif %}"
+       style="{% if not show_archived %}background:#0a2342;border-color:#0a2342;{% else %}border-color:#d1d9e6;color:#64748b;{% endif %}">Active</a>
+    <a href="{% url 'portal_collections_list' %}?archived=1"
+       class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors {% if show_archived %}text-white{% else %}hover:bg-gray-50{% endif %}"
+       style="{% if show_archived %}background:#64748b;border-color:#64748b;{% else %}border-color:#d1d9e6;color:#64748b;{% endif %}">Archive</a>
+  </div>
 </div>
 
-<!-- Filter -->
 <div class="bg-white rounded-xl border shadow-sm p-4 mb-4" style="border-color:#e5eaf2;">
   <form method="get" class="flex flex-wrap gap-3 items-end">
+    {% if show_archived %}<input type="hidden" name="archived" value="1">{% endif %}
     <div>
       <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:#64748b;">Search</label>
       <input type="text" name="q" value="{{ search }}" placeholder="Receipt no., applicant name…"
@@ -20,13 +32,12 @@
     <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold text-white shadow-sm"
             style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">Filter</button>
     {% if search %}
-    <a href="{% url 'portal_collections_list' %}" class="px-4 py-2 rounded-lg text-sm font-medium border"
-       style="border-color:#d1d9e6;color:#64748b;">Clear</a>
+    <a href="{% url 'portal_collections_list' %}{% if show_archived %}?archived=1{% endif %}"
+       class="px-4 py-2 rounded-lg text-sm font-medium border" style="border-color:#d1d9e6;color:#64748b;">Clear</a>
     {% endif %}
   </form>
 </div>
 
-<!-- Table -->
 <div class="bg-white rounded-xl border shadow-sm overflow-hidden" style="border-color:#e5eaf2;">
   <div class="overflow-x-auto">
     <table class="w-full text-sm">
@@ -37,9 +48,8 @@
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Application Ref</th>
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Amount</th>
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Method</th>
-          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Bank</th>
-          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Teller No.</th>
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Date</th>
+          <th class="px-5 py-3"></th>
         </tr>
       </thead>
       <tbody>
@@ -48,22 +58,33 @@
           <td class="px-5 py-3 font-mono text-xs font-bold" style="color:#0a2342;">{{ c.receipt_no }}</td>
           <td class="px-5 py-3 font-semibold" style="color:#0a2342;">{{ c.application.enrollment.full_name }}</td>
           <td class="px-5 py-3">
-            <a href="{% url 'portal_application_detail' c.application.pk %}" class="font-mono text-xs font-bold hover:underline" style="color:#1a3a6e;">
-              {{ c.application.application_ref }}
-            </a>
+            <a href="{% url 'portal_application_detail' c.application.pk %}" class="font-mono text-xs font-bold hover:underline" style="color:#1a3a6e;">{{ c.application.application_ref }}</a>
           </td>
           <td class="px-5 py-3 font-bold" style="color:#0a6e3f;">₦{{ c.amount|floatformat:2 }}</td>
           <td class="px-5 py-3 text-xs capitalize" style="color:#374151;">{{ c.payment_method }}</td>
-          <td class="px-5 py-3 text-xs" style="color:#64748b;">{{ c.bank_name|default:"—" }}</td>
-          <td class="px-5 py-3 font-mono text-xs" style="color:#64748b;">{{ c.teller_no|default:"—" }}</td>
           <td class="px-5 py-3 text-xs" style="color:#94a3b8;">{{ c.payment_date|date:"d M Y" }}</td>
+          <td class="px-5 py-3">
+            {% if not show_archived %}
+            <form method="post" action="{% url 'portal_archive_collection' c.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-xs text-gray-400 hover:text-gray-600" title="Archive">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 13a2 2 0 002 2h8a2 2 0 002-2L19 8"/></svg>
+              </button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'portal_archive_collection' c.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-xs font-semibold hover:underline" style="color:#16a34a;">Restore</button>
+            </form>
+            {% endif %}
+          </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="8" class="px-5 py-16 text-center text-sm" style="color:#94a3b8;">
+          <td colspan="7" class="px-5 py-16 text-center text-sm" style="color:#94a3b8;">
             <div class="flex flex-col items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" style="color:#d1d9e6;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-              No collection records found.
+              No records found.
             </div>
           </td>
         </tr>

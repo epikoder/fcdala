@@ -3,18 +3,29 @@
 {% block breadcrumb %}Remittance Records{% endblock %}
 
 {% block content %}
-<div class="mb-6">
-  <h1 class="text-xl font-extrabold mb-0.5" style="color:#0a2342;">Remittance Records</h1>
-  <p class="text-sm" style="color:#94a3b8;">Funds remitted to recipient agencies</p>
+<div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+  <div>
+    <h1 class="text-xl font-extrabold mb-0.5" style="color:#0a2342;">
+      {% if show_archived %}Archived{% else %}Active{% endif %} Remittance Records
+    </h1>
+    <p class="text-sm" style="color:#94a3b8;">Funds remitted to recipient agencies</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'portal_remittances_list' %}"
+       class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors {% if not show_archived %}text-white{% else %}hover:bg-gray-50{% endif %}"
+       style="{% if not show_archived %}background:#0a2342;border-color:#0a2342;{% else %}border-color:#d1d9e6;color:#64748b;{% endif %}">Active</a>
+    <a href="{% url 'portal_remittances_list' %}?archived=1"
+       class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors {% if show_archived %}text-white{% else %}hover:bg-gray-50{% endif %}"
+       style="{% if show_archived %}background:#64748b;border-color:#64748b;{% else %}border-color:#d1d9e6;color:#64748b;{% endif %}">Archive</a>
+  </div>
 </div>
 
-<!-- Filter -->
 <div class="bg-white rounded-xl border shadow-sm p-4 mb-4" style="border-color:#e5eaf2;">
   <form method="get" class="flex flex-wrap gap-3 items-end">
+    {% if show_archived %}<input type="hidden" name="archived" value="1">{% endif %}
     <div>
       <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:#64748b;">Status</label>
-      <select name="status" class="px-3 py-2 rounded-lg border text-sm outline-none"
-              style="border-color:#d1d9e6;background:#fafcff;">
+      <select name="status" class="px-3 py-2 rounded-lg border text-sm outline-none" style="border-color:#d1d9e6;background:#fafcff;">
         <option value="">All Statuses</option>
         <option value="pending"   {% if status_filter == 'pending'   %}selected{% endif %}>Pending</option>
         <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
@@ -24,13 +35,12 @@
     <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold text-white shadow-sm"
             style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">Filter</button>
     {% if status_filter %}
-    <a href="{% url 'portal_remittances_list' %}" class="px-4 py-2 rounded-lg text-sm font-medium border"
-       style="border-color:#d1d9e6;color:#64748b;">Clear</a>
+    <a href="{% url 'portal_remittances_list' %}{% if show_archived %}?archived=1{% endif %}"
+       class="px-4 py-2 rounded-lg text-sm font-medium border" style="border-color:#d1d9e6;color:#64748b;">Clear</a>
     {% endif %}
   </form>
 </div>
 
-<!-- Table -->
 <div class="bg-white rounded-xl border shadow-sm overflow-hidden" style="border-color:#e5eaf2;">
   <div class="overflow-x-auto">
     <table class="w-full text-sm">
@@ -42,7 +52,7 @@
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Collection Ref</th>
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Status</th>
           <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Date</th>
-          <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide" style="color:#94a3b8;">Notes</th>
+          <th class="px-5 py-3"></th>
         </tr>
       </thead>
       <tbody>
@@ -61,14 +71,28 @@
             </span>
           </td>
           <td class="px-5 py-3 text-xs" style="color:#94a3b8;">{{ r.remittance_date|date:"d M Y" }}</td>
-          <td class="px-5 py-3 text-xs max-w-xs truncate" style="color:#64748b;">{{ r.notes|default:"—" }}</td>
+          <td class="px-5 py-3">
+            {% if not show_archived %}
+            <form method="post" action="{% url 'portal_archive_remittance' r.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-xs text-gray-400 hover:text-gray-600" title="Archive">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 13a2 2 0 002 2h8a2 2 0 002-2L19 8"/></svg>
+              </button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'portal_archive_remittance' r.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-xs font-semibold hover:underline" style="color:#16a34a;">Restore</button>
+            </form>
+            {% endif %}
+          </td>
         </tr>
         {% empty %}
         <tr>
           <td colspan="7" class="px-5 py-16 text-center text-sm" style="color:#94a3b8;">
             <div class="flex flex-col items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" style="color:#d1d9e6;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 5H4m0 0l4 4m-4-4l4-4"/></svg>
-              No remittance records found.
+              No records found.
             </div>
           </td>
         </tr>

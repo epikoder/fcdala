@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login — {{ PROJECT_CONFIG.PROJECT_NAME }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div class="min-h-screen flex" style="background:#f0f4f8;">
+
+  <!-- Left panel -->
+  <div class="hidden lg:flex lg:w-5/12 flex-col justify-between p-10 relative overflow-hidden"
+       style="background:linear-gradient(160deg,#0a2342 0%,#1a3a6e 60%,#1e4d8c 100%);">
+    <div class="absolute inset-0 opacity-5"
+         style="background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
+    <div class="relative flex items-center gap-3">
+      <div class="w-12 h-12 rounded-full border-2 border-yellow-400 flex items-center justify-center bg-white/10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-extrabold text-white text-base leading-tight">{{ PROJECT_CONFIG.PROJECT_NAME }}</div>
+        <div class="text-blue-300 text-xs">Admin Portal</div>
+      </div>
+    </div>
+    <div class="relative">
+      <p class="text-3xl font-extrabold text-white leading-snug mb-4">
+        Manage.<br/>Monitor.<br/><span style="color:#e6c860;">Authorize.</span>
+      </p>
+      <p class="text-blue-200 text-sm leading-relaxed max-w-xs">
+        Restricted to authorized FCDA administrative staff. Enter your registered phone to receive a verification code.
+      </p>
+    </div>
+    <div class="relative flex flex-wrap gap-2">
+      <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-blue-100 border border-white/20">Admin Portal</span>
+      <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-blue-100 border border-white/20">Secure Access</span>
+    </div>
+  </div>
+
+  <!-- Right: form -->
+  <div class="flex-1 flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-md">
+
+      <div class="lg:hidden flex items-center gap-3 mb-8 justify-center">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/>
+          </svg>
+        </div>
+        <span class="font-extrabold text-lg" style="color:#0a2342;">{{ PROJECT_CONFIG.PROJECT_NAME }}</span>
+      </div>
+
+      <div class="mb-8">
+        <h1 class="text-2xl font-extrabold mb-1" style="color:#0a2342;">Admin Sign In</h1>
+        <p class="text-gray-500 text-sm">Enter your admin phone number to continue</p>
+      </div>
+
+      {% if messages %}
+      {% for message in messages %}
+      <div class="mb-4 p-3 rounded-lg text-sm font-medium
+                  {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200
+                  {% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-6">
+          <label class="block text-sm font-semibold mb-1.5" style="color:#0a2342;">Phone Number</label>
+          <input type="tel" name="phone" value="{{ form.phone.value|default:'' }}"
+                 placeholder="e.g. 0812 345 6789"
+                 class="w-full px-4 py-3 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                 style="border-color:#d1d9e6;"/>
+          {% if form.phone.errors %}
+          <p class="text-red-500 text-xs mt-1">{{ form.phone.errors.0 }}</p>
+          {% endif %}
+          <p class="text-gray-400 text-xs mt-1.5">e.g. 0812 345 6789 or +234 812 345 6789</p>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 rounded-lg font-bold text-sm text-white shadow-md transition-all hover:opacity-90"
+                style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+          Send Verification Code
+          <svg xmlns="http://www.w3.org/2000/svg" class="inline w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24"
+               stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </form>
+
+      <p class="text-center text-xs text-gray-400 mt-8">
+        This portal is restricted to authorized FCDA admin staff only.
+      </p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

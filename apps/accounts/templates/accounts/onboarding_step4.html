@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Complete Profile — Step 4 — {{ PROJECT_CONFIG.PROJECT_NAME }}{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex" style="background:#f0f4f8;">
+  <div class="hidden lg:flex lg:w-72 shrink-0 flex-col p-8 relative overflow-hidden" style="background:linear-gradient(160deg,#0a2342 0%,#1a3a6e 100%);">
+    <div class="absolute inset-0 opacity-5" style="background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
+    <div class="relative">
+      <div class="flex items-center gap-2 mb-12">
+        <div class="w-9 h-9 rounded-full border border-yellow-400/60 flex items-center justify-center bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/></svg>
+        </div>
+        <span class="font-bold text-white text-sm">{{ PROJECT_CONFIG.PROJECT_NAME }}</span>
+      </div>
+      <h2 class="text-white font-bold text-lg mb-1">Final Step</h2>
+      <p class="text-blue-200 text-xs mb-8">{{ enrollment.full_name }}</p>
+      <div class="space-y-4">
+        <div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-green-400 text-green-900 flex items-center justify-center shrink-0 text-xs font-bold">✓</div><div><p class="text-white text-sm font-semibold">Personal Info</p><p class="text-green-300 text-xs">Completed</p></div></div>
+        <div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-green-400 text-green-900 flex items-center justify-center shrink-0 text-xs font-bold">✓</div><div><p class="text-white text-sm font-semibold">Employment</p><p class="text-green-300 text-xs">Completed</p></div></div>
+        <div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-green-400 text-green-900 flex items-center justify-center shrink-0 text-xs font-bold">✓</div><div><p class="text-white text-sm font-semibold">Next of Kin</p><p class="text-green-300 text-xs">Completed</p></div></div>
+        <div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-yellow-400 text-yellow-900 flex items-center justify-center shrink-0 text-xs font-bold">4</div><div><p class="text-white text-sm font-semibold">Verification</p><p class="text-blue-300 text-xs">ID upload & photo capture</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 flex flex-col">
+    <div class="px-6 lg:px-10 py-4 bg-white border-b flex items-center justify-between shadow-sm">
+      <div class="lg:hidden font-bold text-sm" style="color:#0a2342;">{{ PROJECT_CONFIG.PROJECT_NAME }}</div>
+      {% include "partials/enrollment_steps.html" with step=4 %}
+      <div class="text-xs text-gray-400 hidden lg:block">Step 4 of 4</div>
+    </div>
+    <div class="flex-1 px-6 lg:px-10 py-8">
+      <div class="max-w-2xl mx-auto">
+        <div class="mb-6">
+          <h1 class="text-xl font-extrabold mb-1" style="color:#0a2342;">Identity Verification</h1>
+          <p class="text-gray-500 text-sm">Upload your ID and take a live photo to complete your profile</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">ID Card Type <span class="text-red-500">*</span></label>
+              {{ form.id_card_type }}
+              {% if form.id_card_type.errors %}<p class="text-red-500 text-xs mt-1">{{ form.id_card_type.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wide" style="color:#374151;">ID Card Number <span class="text-red-500">*</span></label>
+              {{ form.id_card_number }}
+              {% if form.id_card_number.errors %}<p class="text-red-500 text-xs mt-1">{{ form.id_card_number.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+
+          <!-- ID Upload: toggle between Upload and Camera -->
+          <div class="mb-4 rounded-xl border" style="border-color:#d1d9e6;background:#fafcff;overflow:hidden;">
+            <div class="flex border-b" style="border-color:#d1d9e6;">
+              <button type="button" id="id-tab-upload" onclick="switchIdTab('upload')"
+                class="flex-1 py-2.5 text-xs font-semibold transition-colors"
+                style="background:#e8f0fe;color:#1a3a6e;border-right:1px solid #d1d9e6;">Upload File</button>
+              <button type="button" id="id-tab-camera" onclick="switchIdTab('camera')"
+                class="flex-1 py-2.5 text-xs font-semibold transition-colors"
+                style="background:#fff;color:#94a3b8;">Use Camera</button>
+            </div>
+            <div id="id-panel-upload" class="p-6 text-center">
+              <div class="w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center" style="background:#e8f0fe;">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color:#1a3a6e;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </div>
+              <p class="text-sm font-semibold mb-1" style="color:#0a2342;">Upload ID Card</p>
+              <p class="text-xs text-gray-400 mb-3">PNG, JPG or PDF — max 5MB</p>
+              {{ form.id_card_upload }}
+              {% if form.id_card_upload.errors %}<p class="text-red-500 text-xs mt-2">{{ form.id_card_upload.errors.0 }}</p>{% endif %}
+            </div>
+            <div id="id-panel-camera" class="p-4 text-center hidden">
+              <video id="id-video" autoplay playsinline class="w-full rounded-lg mb-3 bg-black" style="max-height:220px;"></video>
+              <canvas id="id-canvas" class="hidden"></canvas>
+              <img id="id-preview" class="hidden w-full rounded-lg mb-3 object-cover" style="max-height:220px;" alt="ID preview" />
+              <div class="flex gap-2 justify-center">
+                <button type="button" id="id-capture-btn" onclick="captureId()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">Capture</button>
+                <button type="button" id="id-retake-btn" onclick="retakeId()" class="px-4 py-2 rounded-lg text-xs font-semibold border hidden" style="border-color:#d1d9e6;color:#64748b;">Retake</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Face Capture: camera only -->
+          <div class="mb-6 rounded-xl border" style="border-color:#d1d9e6;background:#fffdf5;overflow:hidden;">
+            <div class="p-4 border-b flex items-center gap-2" style="border-color:#d1d9e6;">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background:#fef3c7;">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold" style="color:#0a2342;">Photo Capture</p>
+                <p class="text-xs text-gray-400">Live camera — clear, front-facing, no glasses</p>
+              </div>
+            </div>
+            <div class="p-4 text-center">
+              <div id="face-start-prompt">
+                <p class="text-xs text-gray-500 mb-3">Click below to open your camera and take a photo.</p>
+                <button type="button" onclick="startFaceCamera()" class="px-5 py-2.5 rounded-lg text-sm font-bold text-white" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">Open Camera</button>
+              </div>
+              <div id="face-camera-ui" class="hidden">
+                <video id="face-video" autoplay playsinline class="w-full rounded-lg mb-3 bg-black" style="max-height:260px;"></video>
+                <canvas id="face-canvas" class="hidden"></canvas>
+                <button type="button" onclick="capturePhoto()" class="px-5 py-2.5 rounded-lg text-sm font-bold text-white" style="background:linear-gradient(135deg,#0a6e3f,#1a9e5e);">Take Photo</button>
+              </div>
+              <div id="face-preview-ui" class="hidden">
+                <img id="face-preview" class="w-full rounded-lg mb-3 object-cover mx-auto" style="max-height:260px;max-width:320px;" alt="Captured photo" />
+                <button type="button" onclick="retakePhoto()" class="px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color:#d1d9e6;color:#64748b;">Retake</button>
+              </div>
+              <div class="hidden">{{ form.face_capture }}</div>
+              {% if form.face_capture.errors %}<p class="text-red-500 text-xs mt-2">{{ form.face_capture.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg mb-6 text-sm" style="background:#e8f0fe;border-left:4px solid #1a3a6e;">
+            <p class="font-semibold mb-1" style="color:#0a2342;">Declaration</p>
+            <p class="text-gray-600 text-xs leading-relaxed">By submitting, I confirm that all information provided is accurate and truthful.</p>
+          </div>
+
+          <div class="flex justify-between items-center pt-4 border-t">
+            <a href="{% url 'onboarding_step3' %}" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>Back
+            </a>
+            <button type="submit" class="inline-flex items-center gap-2 px-7 py-3 rounded-lg font-bold text-sm text-white shadow-lg hover:opacity-90"
+                    style="background:linear-gradient(135deg,#0a6e3f,#1a9e5e);">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Complete Profile
+            </button>
+          </div>
+        </form>
+
+        <script>
+        let idStream = null;
+        function switchIdTab(tab) {
+          const up = document.getElementById('id-panel-upload'), cam = document.getElementById('id-panel-camera');
+          const ut = document.getElementById('id-tab-upload'), ct = document.getElementById('id-tab-camera');
+          if (tab === 'upload') {
+            up.classList.remove('hidden'); cam.classList.add('hidden');
+            ut.style.cssText = 'background:#e8f0fe;color:#1a3a6e;'; ct.style.cssText = 'background:#fff;color:#94a3b8;';
+            if (idStream) { idStream.getTracks().forEach(t => t.stop()); idStream = null; }
+          } else {
+            up.classList.add('hidden'); cam.classList.remove('hidden');
+            ut.style.cssText = 'background:#fff;color:#94a3b8;'; ct.style.cssText = 'background:#e8f0fe;color:#1a3a6e;';
+            startIdCamera();
+          }
+        }
+        async function startIdCamera() {
+          const video = document.getElementById('id-video');
+          try { idStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); video.srcObject = idStream; }
+          catch(e) { alert('Camera access denied.'); }
+        }
+        function captureId() {
+          const video = document.getElementById('id-video'), canvas = document.getElementById('id-canvas'), preview = document.getElementById('id-preview');
+          canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+          canvas.getContext('2d').drawImage(video, 0, 0);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          preview.src = dataUrl; preview.classList.remove('hidden'); video.classList.add('hidden');
+          document.getElementById('id-capture-btn').classList.add('hidden'); document.getElementById('id-retake-btn').classList.remove('hidden');
+          if (idStream) { idStream.getTracks().forEach(t => t.stop()); idStream = null; }
+          fetch(dataUrl).then(r => r.blob()).then(blob => {
+            const file = new File([blob], 'id_capture.jpg', { type: 'image/jpeg' });
+            const dt = new DataTransfer(); dt.items.add(file);
+            document.getElementById('id_id_card_upload') ? document.getElementById('id_id_card_upload').files = dt.files : null;
+          });
+        }
+        function retakeId() {
+          document.getElementById('id-preview').classList.add('hidden'); document.getElementById('id-video').classList.remove('hidden');
+          document.getElementById('id-capture-btn').classList.remove('hidden'); document.getElementById('id-retake-btn').classList.add('hidden');
+          startIdCamera();
+        }
+        let faceStream = null;
+        async function startFaceCamera() {
+          document.getElementById('face-start-prompt').classList.add('hidden'); document.getElementById('face-camera-ui').classList.remove('hidden');
+          const video = document.getElementById('face-video');
+          try { faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); video.srcObject = faceStream; }
+          catch(e) { alert('Camera access denied.'); }
+        }
+        function capturePhoto() {
+          const video = document.getElementById('face-video'), canvas = document.getElementById('face-canvas'), preview = document.getElementById('face-preview');
+          canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+          canvas.getContext('2d').drawImage(video, 0, 0);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          preview.src = dataUrl;
+          document.getElementById('face-camera-ui').classList.add('hidden'); document.getElementById('face-preview-ui').classList.remove('hidden');
+          if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
+          fetch(dataUrl).then(r => r.blob()).then(blob => {
+            const file = new File([blob], 'face_capture.jpg', { type: 'image/jpeg' });
+            const dt = new DataTransfer(); dt.items.add(file);
+            const inp = document.querySelector('input[name="face_capture"]');
+            if (inp) inp.files = dt.files;
+          });
+        }
+        function retakePhoto() {
+          document.getElementById('face-preview-ui').classList.add('hidden'); startFaceCamera();
+        }
+        </script>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

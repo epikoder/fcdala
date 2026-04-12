@@ -15,6 +15,7 @@ class CollectionRecord(models.Model):
     bank_name = models.CharField(max_length=100, blank=True)
     teller_no = models.CharField(max_length=50, blank=True)
     narration = models.TextField(blank=True)
+    is_archived = models.BooleanField(default=False)
     recorded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -43,6 +44,7 @@ class RemittanceRecord(models.Model):
     )
     status = models.CharField(max_length=20, choices=REMITTANCE_STATUS_CHOICES, default="pending")
     notes = models.TextField(blank=True)
+    is_archived = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
 

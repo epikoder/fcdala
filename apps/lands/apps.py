@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class LandsConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.lands"
+    verbose_name = "Lands"

@@ -1,0 +1,63 @@
+{% extends "portal/base.html" %}
+{% block title %}Import Staff Records{% endblock %}
+{% block breadcrumb %}Staff Records / Import{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-extrabold mb-1" style="color:#0a2342;">Import Staff Records</h1>
+    <p class="text-sm" style="color:#94a3b8;">Upload an Excel (.xlsx) file to bulk-import or update staff records and auto-create user accounts.</p>
+  </div>
+
+  <!-- Instructions -->
+  <div class="bg-white rounded-xl border shadow-sm p-5 mb-5" style="border-color:#e5eaf2;">
+    <p class="text-xs font-semibold uppercase tracking-wide mb-3" style="color:#64748b;">Expected Column Order</p>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">A</span><span style="color:#64748b;">S/No</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">B</span><span style="color:#64748b;">Name</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">C</span><span style="color:#64748b;">PF No.</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">D</span><span style="color:#64748b;">Membership No.</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">E</span><span style="color:#64748b;">Grade Level</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">F</span><span style="color:#64748b;">Land Use / House Type</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">G</span><span style="color:#64748b;">Plot No.</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">H</span><span style="color:#64748b;">Street No.</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">I</span><span style="color:#64748b;">Plot Size (sq m)</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">J</span><span style="color:#64748b;">House No.</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">K</span><span style="color:#64748b;">Remarks – Subscribed</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">L</span><span style="color:#64748b;">Remarks – Audit</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">M</span><span style="color:#64748b;">Remarks – Allocated</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#1a3a6e;">N</span><span style="color:#64748b;">Remarks – Received</span></div>
+      <div class="flex gap-2"><span class="font-bold w-5" style="color:#e6c860;background:#0a2342;border-radius:2px;text-align:center;">O</span><span style="color:#64748b;font-weight:600;">Phone (NEW — required for login)</span></div>
+    </div>
+    <p class="text-xs mt-3" style="color:#94a3b8;">Rows 1–4 are treated as title/header rows and skipped. Data starts at row 5. Duplicate PF numbers are updated, not duplicated.</p>
+  </div>
+
+  <div class="bg-white rounded-xl border shadow-sm p-6" style="border-color:#e5eaf2;">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="mb-6">
+        <label class="block text-xs font-semibold uppercase tracking-wide mb-2" style="color:#374151;">Excel File <span class="text-red-500">*</span></label>
+        <div class="rounded-xl border-2 border-dashed p-8 text-center transition-all hover:border-blue-400" style="border-color:#d1d9e6;background:#fafcff;">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-3" style="color:#d1d9e6;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <p class="text-sm font-semibold mb-1" style="color:#0a2342;">Select Excel file</p>
+          <p class="text-xs text-gray-400 mb-3">.xlsx files only</p>
+          {{ form.file }}
+          {% if form.file.errors %}<p class="text-red-500 text-xs mt-2">{{ form.file.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center">
+        <a href="{% url 'portal_staff_list' %}" class="text-sm text-gray-400 hover:text-gray-600 inline-flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Cancel
+        </a>
+        <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-white shadow-lg hover:opacity-90 transition-all"
+                style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Import Records
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

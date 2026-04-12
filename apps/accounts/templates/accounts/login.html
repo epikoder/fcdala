@@ -9,7 +9,6 @@
   <div class="hidden lg:flex lg:w-5/12 flex-col justify-between p-10 relative overflow-hidden"
        style="background:linear-gradient(160deg,#0a2342 0%,#1a3a6e 60%,#1e4d8c 100%);">
     <div class="absolute inset-0 opacity-5" style="background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
-    <!-- Logo -->
     <div class="relative flex items-center gap-3">
       <div class="w-12 h-12 rounded-full border-2 border-yellow-400 flex items-center justify-center bg-white/10">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
@@ -21,12 +20,10 @@
         <div class="text-blue-300 text-xs">Official Land Portal</div>
       </div>
     </div>
-    <!-- Middle quote -->
     <div class="relative">
       <p class="text-3xl font-extrabold text-white leading-snug mb-4">Secure.<br/>Transparent.<br/><span style="color:#e6c860;">Official.</span></p>
-      <p class="text-blue-200 text-sm leading-relaxed max-w-xs">Empowering government officials with a seamless, verified land allocation process.</p>
+      <p class="text-blue-200 text-sm leading-relaxed max-w-xs">Enter your registered phone number to receive a one-time verification code.</p>
     </div>
-    <!-- Bottom badges -->
     <div class="relative flex flex-wrap gap-2">
       <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-blue-100 border border-white/20">UPIL</span>
       <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-blue-100 border border-white/20">SPEF</span>
@@ -38,7 +35,6 @@
   <div class="flex-1 flex items-center justify-center px-6 py-12">
     <div class="w-full max-w-md">
 
-      <!-- Mobile logo -->
       <div class="lg:hidden flex items-center gap-3 mb-8 justify-center">
         <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/></svg>
@@ -47,8 +43,8 @@
       </div>
 
       <div class="mb-8">
-        <h1 class="text-2xl font-extrabold mb-1" style="color:#0a2342;">Welcome back</h1>
-        <p class="text-gray-500 text-sm">Sign in to your member account</p>
+        <h1 class="text-2xl font-extrabold mb-1" style="color:#0a2342;">Sign In</h1>
+        <p class="text-gray-500 text-sm">Enter your registered phone number to continue</p>
       </div>
 
       {% if messages %}
@@ -62,41 +58,24 @@
       <form method="post" novalidate>
         {% csrf_token %}
 
-        <div class="mb-5">
-          <label class="block text-sm font-semibold mb-1.5" style="color:#0a2342;">Email Address</label>
-          <input type="email" name="email" placeholder="you@ministry.gov.ng"
-            class="w-full px-4 py-3 rounded-lg border text-sm outline-none transition-all focus:ring-2"
-            style="border-color:#d1d9e6;background:#fafcff;focus:border-color:#1a3a6e;"
-            value="{{ request.POST.email }}" required autofocus />
-        </div>
-
         <div class="mb-6">
-          <div class="flex justify-between items-center mb-1.5">
-            <label class="text-sm font-semibold" style="color:#0a2342;">Password</label>
-          </div>
-          <input type="password" name="password" placeholder="••••••••"
-            class="w-full px-4 py-3 rounded-lg border text-sm outline-none transition-all focus:ring-2"
-            style="border-color:#d1d9e6;background:#fafcff;"
-            required />
+          <label class="block text-sm font-semibold mb-1.5" style="color:#0a2342;">Phone Number</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}
+          <p class="text-red-500 text-xs mt-1">{{ form.phone.errors.0 }}</p>
+          {% endif %}
+          <p class="text-gray-400 text-xs mt-1.5">e.g. 0812 345 6789 or +234 812 345 6789</p>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-lg font-bold text-sm text-white shadow-md transition-all hover:opacity-90 hover:-translate-y-0.5"
+        <button type="submit" class="w-full py-3 rounded-lg font-bold text-sm text-white shadow-md transition-all hover:opacity-90"
                 style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
-          Sign In
+          Send Verification Code
+          <svg xmlns="http://www.w3.org/2000/svg" class="inline w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
       </form>
 
-      <div class="mt-6 text-center">
-        <p class="text-gray-400 text-xs mb-3">— or —</p>
-        <a href="{% url 'enrollment_step1' %}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border text-sm font-semibold transition-all hover:bg-gray-50"
-           style="border-color:#d1d9e6;color:#0a2342;">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          New member? Start enrollment
-        </a>
-      </div>
-
       <p class="text-center text-xs text-gray-400 mt-8">
-        Access restricted to approved government officials only.
+        Access restricted to FCTA staff registered by the administrator.
       </p>
     </div>
   </div>

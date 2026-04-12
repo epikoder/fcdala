@@ -6,16 +6,16 @@
 
 PROJECT_CONFIG = {
     # Display name shown in the navbar, page titles, and emails
-    "PROJECT_NAME": "FCDALA",
+    "PROJECT_NAME": "FCTA",
 
     # Full official name
-    "PROJECT_FULL_NAME": "Federal Capital Development Authority Land Allocation",
+    "PROJECT_FULL_NAME": "Federal Capital Territory Authority Land Allocation",
 
     # Short tagline shown on the welcome/hero page
     "PROJECT_TAGLINE": "Secure. Transparent. Official Land Allocation for Government Staff.",
 
     # Contact email shown in footer and system emails
-    "SUPPORT_EMAIL": "support@fcdala.gov.ng",
+    "SUPPORT_EMAIL": "support@fcta.gov.ng",
 
     # DaisyUI theme name — options: corporate, government, light, dark, cupcake, etc.
     "THEME": "corporate",

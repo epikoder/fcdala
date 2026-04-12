@@ -5,10 +5,9 @@
 {% block content %}
 <div class="min-h-screen flex flex-col" style="background:#f0f4f8;">
 
-  <!-- ── Top bar ─────────────────────────────────────────────── -->
+  <!-- ── Top bar ──────────────────────────────────────────────────── -->
   <header style="background:linear-gradient(135deg,#0a2342 0%,#1a3a6e 100%);" class="px-6 lg:px-16 py-4 flex items-center justify-between shadow-lg">
     <div class="flex items-center gap-4">
-      <!-- Seal placeholder -->
       <div class="w-12 h-12 rounded-full border-2 border-yellow-400 flex items-center justify-center bg-white/10 shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/>
@@ -20,144 +19,175 @@
       </div>
     </div>
     <div class="flex items-center gap-3">
-      <a href="{% url 'login' %}" class="text-blue-100 hover:text-white text-sm font-medium transition-colors px-4 py-2 rounded hover:bg-white/10">Login</a>
-      <a href="{% url 'enrollment_step1' %}" class="px-5 py-2 rounded font-semibold text-sm transition-all shadow"
+      <a href="{% url 'land_verify' %}" class="text-blue-100 hover:text-white text-sm font-medium transition-colors px-4 py-2 rounded hover:bg-white/10">
+        Verify Land
+      </a>
+      <a href="{% url 'login' %}" class="px-5 py-2 rounded font-semibold text-sm transition-all shadow"
          style="background:linear-gradient(135deg,#c9a84c,#e6c860);color:#1a1a1a;">
-        Enroll Now
+        Staff Login
       </a>
     </div>
   </header>
 
-  <!-- ── Hero ──────────────────────────────────────────────────── -->
-  <section style="background:linear-gradient(135deg,#0a2342 0%,#1a3a6e 60%,#1e4d8c 100%); min-height:420px;" class="relative flex items-center px-6 lg:px-16 py-16 overflow-hidden">
-    <!-- Background pattern -->
+  <!-- ── Hero ──────────────────────────────────────────────────────── -->
+  <section style="background:linear-gradient(135deg,#0a2342 0%,#1a3a6e 60%,#1e4d8c 100%); min-height:460px;" class="relative flex items-center px-6 lg:px-16 py-16 overflow-hidden">
     <div class="absolute inset-0 opacity-5" style="background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
-
     <div class="relative max-w-6xl w-full mx-auto grid lg:grid-cols-2 gap-12 items-center">
-      <!-- Left -->
+
       <div>
-        <div class="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full text-xs font-semibold" style="background:rgba(201,168,76,0.2);color:#e6c860;border:1px solid rgba(201,168,76,0.4);">
+        <div class="inline-flex items-center gap-2 mb-5 px-3 py-1.5 rounded-full text-xs font-semibold"
+             style="background:rgba(201,168,76,0.2);color:#e6c860;border:1px solid rgba(201,168,76,0.4);">
           <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span>
-          Official Government Portal
+          Federal Capital Development Authority
         </div>
         <h1 class="text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-5">
-          Land Allocation<br/>
-          <span style="color:#e6c860;">for Government</span><br/>
-          Officials
+          Government Land<br/>
+          <span style="color:#e6c860;">Allocation &</span><br/>
+          Management Portal
         </h1>
-        <p class="text-blue-200 text-lg mb-8 leading-relaxed max-w-lg">
-          {{ PROJECT_CONFIG.PROJECT_TAGLINE }}
+        <p class="text-blue-200 text-base mb-8 leading-relaxed max-w-lg">
+          The FCDA officially allocates government lands to its staff. This portal manages the complete lifecycle — from allocation to transfer, leasing and sale — with a full immutable audit trail.
         </p>
         <div class="flex flex-col sm:flex-row gap-3">
-          <a href="{% url 'enrollment_step1' %}" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-bold text-sm shadow-lg transition-transform hover:scale-105"
+          <a href="{% url 'land_verify' %}" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-bold text-sm shadow-lg transition-transform hover:scale-105"
              style="background:linear-gradient(135deg,#c9a84c,#e6c860);color:#1a1a1a;">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-            Start Enrollment
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Verify Land Ownership
           </a>
           <a href="{% url 'login' %}" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-semibold text-sm border border-white/30 text-white hover:bg-white/10 transition-all">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-            Member Login
+            Staff Login
           </a>
         </div>
       </div>
 
-      <!-- Right: stats -->
+      <!-- Stats -->
       <div class="grid grid-cols-2 gap-4">
         <div class="rounded-xl p-5 bg-white/10 border border-white/20 backdrop-blur">
           <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-3" style="background:rgba(201,168,76,0.2);">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
           </div>
-          <p class="text-white font-bold text-base">Verified & Secure</p>
-          <p class="text-blue-200 text-xs mt-1 leading-relaxed">All records verified by authorized administrators</p>
-        </div>
-        <div class="rounded-xl p-5 bg-white/10 border border-white/20 backdrop-blur">
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-3" style="background:rgba(201,168,76,0.2);">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          </div>
-          <p class="text-white font-bold text-base">Officials Only</p>
-          <p class="text-blue-200 text-xs mt-1 leading-relaxed">UPIL, SPEF & PREME cooperative members</p>
+          <p class="text-white font-bold text-base">Land Allocation</p>
+          <p class="text-blue-200 text-xs mt-1 leading-relaxed">Government plots allocated to FCDA staff members</p>
         </div>
         <div class="rounded-xl p-5 bg-white/10 border border-white/20 backdrop-blur">
           <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-3" style="background:rgba(201,168,76,0.2);">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
           </div>
-          <p class="text-white font-bold text-base">Digital Records</p>
-          <p class="text-blue-200 text-xs mt-1 leading-relaxed">Full digitalization and archiving of all records</p>
+          <p class="text-white font-bold text-base">Immutable Logs</p>
+          <p class="text-blue-200 text-xs mt-1 leading-relaxed">Every transfer, lease or sale is permanently recorded</p>
+        </div>
+        <div class="rounded-xl p-5 bg-white/10 border border-white/20 backdrop-blur">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-3" style="background:rgba(201,168,76,0.2);">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </div>
+          <p class="text-white font-bold text-base">Staff-Managed</p>
+          <p class="text-blue-200 text-xs mt-1 leading-relaxed">Staff can manage, lease or sell allocated plots within policy</p>
         </div>
         <div class="rounded-xl p-5 border border-yellow-400/40 backdrop-blur" style="background:rgba(201,168,76,0.15);">
           <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-3 bg-yellow-400/20">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
           </div>
-          <p class="text-white font-bold text-base">Fast Processing</p>
-          <p class="text-blue-200 text-xs mt-1 leading-relaxed">Quick admin review and approval workflow</p>
+          <p class="text-white font-bold text-base">Public Verification</p>
+          <p class="text-blue-200 text-xs mt-1 leading-relaxed">Anyone can verify land credentials to prevent fraud</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── How it works ────────────────────────────────────────── -->
-  <section class="py-16 px-6 lg:px-16" style="background:#f8fafc;">
+  <!-- ── About the Portal ─────────────────────────────────────────── -->
+  <section class="py-16 px-6 lg:px-16" style="background:#fff;">
     <div class="max-w-5xl mx-auto">
-      <div class="text-center mb-12">
-        <h2 class="text-2xl font-extrabold mb-2" style="color:#0a2342;">How it Works</h2>
-        <p class="text-gray-500 text-sm">Simple four-step process to get your land allocation</p>
-      </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        {% for num, title, desc in steps %}
-        <div class="text-center">
-          <div class="w-14 h-14 rounded-full font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md text-white" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">{{ num }}</div>
-          <h3 class="font-bold text-sm mb-1" style="color:#0a2342;">{{ title }}</h3>
-          <p class="text-gray-500 text-xs leading-relaxed">{{ desc }}</p>
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color:#c9a84c;">About the Portal</p>
+          <h2 class="text-2xl font-extrabold mb-4" style="color:#0a2342;">FCDA Land Administration System</h2>
+          <p class="text-gray-600 text-sm leading-relaxed mb-4">
+            The Federal Capital Development Authority (FCDA) is the government body responsible for planning and developing the Federal Capital Territory. As part of staff welfare, the FCDA allocates government land to qualifying staff members.
+          </p>
+          <p class="text-gray-600 text-sm leading-relaxed mb-4">
+            Allocated staff are permitted to manage, lease or sell their plots to businesses, private individuals or civilians — subject to FCDA policy. This portal provides complete digital oversight of every transaction.
+          </p>
+          <p class="text-gray-600 text-sm leading-relaxed">
+            Every allocation, transfer, sale or lease is logged permanently. The public verification service allows anyone to confirm a land's status, preventing fraudulent transactions involving government property.
+          </p>
         </div>
-        {% empty %}
-        {% for item in default_steps %}
-        <div class="text-center">
-          <div class="w-14 h-14 rounded-full font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md text-white" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">{{ forloop.counter }}</div>
-          <h3 class="font-bold text-sm mb-1" style="color:#0a2342;">{{ item.0 }}</h3>
-          <p class="text-gray-500 text-xs leading-relaxed">{{ item.1 }}</p>
-        </div>
-        {% endfor %}
-        {% endfor %}
-        <!-- Static fallback since context vars aren't passed -->
-        <div class="text-center">
-          <div class="w-14 h-14 rounded-full font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md text-white" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">1</div>
-          <h3 class="font-bold text-sm mb-1" style="color:#0a2342;">Complete Form</h3>
-          <p class="text-gray-500 text-xs leading-relaxed">Fill out the 4-step enrollment form with your details</p>
-        </div>
-        <div class="text-center">
-          <div class="w-14 h-14 rounded-full font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md text-white" style="background:linear-gradient(135deg,#1a3a6e,#2563eb);">2</div>
-          <h3 class="font-bold text-sm mb-1" style="color:#0a2342;">Await Verification</h3>
-          <p class="text-gray-500 text-xs leading-relaxed">Admin verifies your cooperative membership and documents</p>
-        </div>
-        <div class="text-center">
-          <div class="w-14 h-14 rounded-full font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md text-white" style="background:linear-gradient(135deg,#c9a84c,#e6a817);">3</div>
-          <h3 class="font-bold text-sm mb-1" style="color:#0a2342;">Receive Credentials</h3>
-          <p class="text-gray-500 text-xs leading-relaxed">Get your login details via email upon approval</p>
-        </div>
-        <div class="text-center">
-          <div class="w-14 h-14 rounded-full font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md text-white" style="background:linear-gradient(135deg,#0a6e3f,#1a9e5e);">4</div>
-          <h3 class="font-bold text-sm mb-1" style="color:#0a2342;">Apply for Land</h3>
-          <p class="text-gray-500 text-xs leading-relaxed">Submit your land allocation application through the portal</p>
+        <div class="space-y-4">
+          {% for icon, title, desc in portal_features|default:"" %}{% empty %}
+          <div class="flex gap-4 p-4 rounded-xl border" style="border-color:#e5eaf2;">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style="background:#eff6ff;">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" style="color:#1a3a6e;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-sm mb-0.5" style="color:#0a2342;">Government-Backed Records</p>
+              <p class="text-xs text-gray-500">All land records originate from the FCDA and are updated exclusively by authorized administrators.</p>
+            </div>
+          </div>
+          <div class="flex gap-4 p-4 rounded-xl border" style="border-color:#e5eaf2;">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style="background:#eff6ff;">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" style="color:#1a3a6e;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-sm mb-0.5" style="color:#0a2342;">Real-Time Audit Trail</p>
+              <p class="text-xs text-gray-500">Every land movement — gov → staff → client — is timestamped and immutably logged with full details.</p>
+            </div>
+          </div>
+          <div class="flex gap-4 p-4 rounded-xl border" style="border-color:#e5eaf2;">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style="background:#eff6ff;">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" style="color:#1a3a6e;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-sm mb-0.5" style="color:#0a2342;">Fraud Prevention</p>
+              <p class="text-xs text-gray-500">Public verification ensures no one can fraudulently claim or sell government land without it being detectable.</p>
+            </div>
+          </div>
+          {% endfor %}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── CTA Banner ────────────────────────────────────────────── -->
-  <section class="py-12 px-6 lg:px-16" style="background:linear-gradient(135deg,#0a2342 0%,#1a3a6e 100%);">
+  <!-- ── Public Verify CTA ─────────────────────────────────────────── -->
+  <section class="py-14 px-6 lg:px-16" style="background:#f8fafc;">
     <div class="max-w-3xl mx-auto text-center">
-      <h2 class="text-2xl font-extrabold text-white mb-3">Ready to enroll?</h2>
-      <p class="text-blue-200 text-sm mb-6">Only government officials with valid cooperative membership can register.</p>
-      <div class="flex justify-center gap-4 flex-wrap">
-        <a href="{% url 'enrollment_step1' %}" class="px-8 py-3 rounded-lg font-bold text-sm shadow transition-transform hover:scale-105"
-           style="background:linear-gradient(135deg,#c9a84c,#e6c860);color:#1a1a1a;">
-          Start Enrollment
-        </a>
-        <a href="{% url 'login' %}" class="px-8 py-3 rounded-lg font-semibold text-sm border border-white/40 text-white hover:bg-white/10 transition-all">
-          Already a member? Login
-        </a>
+      <div class="w-16 h-16 rounded-full mx-auto mb-5 flex items-center justify-center" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
       </div>
+      <h2 class="text-2xl font-extrabold mb-3" style="color:#0a2342;">Before You Buy or Lease</h2>
+      <p class="text-gray-500 text-sm mb-6 max-w-xl mx-auto">
+        Protect yourself from land fraud. Use the free FCDA verification service to confirm the current status, ownership and full transaction history of any allocated government land in the FCT.
+      </p>
+      <form method="get" action="{% url 'land_verify' %}" class="flex gap-3 max-w-xl mx-auto mb-4">
+        <input type="text" name="q" placeholder="Enter verification code e.g. FCDA-XXXX-XXXX or plot number…"
+               class="flex-1 px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+               style="border-color:#d1d9e6;"/>
+        <button type="submit" class="px-5 py-3 rounded-xl font-bold text-sm text-white shadow hover:opacity-90"
+                style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+          Verify
+        </button>
+      </form>
+      <p class="text-xs text-gray-400">Free public service · No registration required · Official FCDA data</p>
     </div>
   </section>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────── -->
+  <footer style="background:#0a2342;" class="px-6 lg:px-16 py-8">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full border border-yellow-400/60 flex items-center justify-center bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/></svg>
+        </div>
+        <div>
+          <p class="text-white font-bold text-sm">{{ PROJECT_CONFIG.PROJECT_NAME }}</p>
+          <p class="text-blue-400 text-xs">{{ PROJECT_CONFIG.SUPPORT_EMAIL }}</p>
+        </div>
+      </div>
+      <div class="flex gap-6 text-xs text-blue-300">
+        <a href="{% url 'land_verify' %}" class="hover:text-white transition-colors">Land Verification</a>
+        <a href="{% url 'login' %}" class="hover:text-white transition-colors">Staff Login</a>
+      </div>
+    </div>
+  </footer>
+
 </div>
 {% endblock %}

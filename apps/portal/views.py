@@ -1,23 +1,112 @@
-import secrets
+import io
+import phonenumbers
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from django.db.models import Q, Count
+from django.db.models import Q
 from django.core.mail import send_mail
 from django.conf import settings
+from django_hosts.resolvers import reverse_host
 
-from apps.accounts.models import EnrollmentRecord, User, STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED
+from apps.accounts.models import (
+    EnrollmentRecord, User, StaffRecord,
+    STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED, normalize_phone,
+)
 from apps.applications.models import LandApplication
 from apps.payments.models import CollectionRecord, RemittanceRecord
+from apps.accounts.forms import StaffImportForm
+
+
+def _build_url(host_name, path, request):
+    scheme = request.scheme
+    host = reverse_host(host_name)
+    port = request.get_port()
+    default_port = "443" if scheme == "https" else "80"
+    port_suffix = f":{port}" if port != default_port else ""
+    return f"{scheme}://{host}{port_suffix}{path}"
 
 
 def staff_required(view_func):
-    decorated = login_required(
-        user_passes_test(lambda u: u.is_staff, login_url="/login/")(view_func),
-        login_url="/login/",
-    )
-    return decorated
+    from functools import wraps
 
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        login_url = _build_url("admin", "/login/", request)
+        decorated = login_required(
+            user_passes_test(lambda u: u.is_staff, login_url=login_url)(view_func),
+            login_url=login_url,
+        )
+        return decorated(request, *args, **kwargs)
+
+    return _wrapped
+
+
+# ── Admin login / OTP / logout ───────────────────────────────────────────────
+
+def admin_login_view(request):
+    from apps.accounts.forms import PhoneLoginForm
+    from apps.accounts.otp import generate_otp
+    from apps.accounts.sms import send_otp_sms
+
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect("portal_dashboard")
+
+    if request.method == "POST":
+        form = PhoneLoginForm(request.POST)
+        if form.is_valid():
+            phone = form.cleaned_data["phone"]
+            try:
+                user = User.objects.get(phone=phone)
+                if not user.is_staff:
+                    form.add_error("phone", "This portal is for admin staff only.")
+                else:
+                    token = generate_otp(phone)
+                    send_otp_sms(phone, token)
+                    request.session["otp_phone"] = phone
+                    return redirect("admin_otp_verify")
+            except User.DoesNotExist:
+                form.add_error("phone", "No admin account found for this phone number.")
+    else:
+        form = PhoneLoginForm()
+    return render(request, "portal/admin_login.html", {"form": form})
+
+
+def admin_otp_verify(request):
+    from django.contrib.auth import login
+    from apps.accounts.forms import OTPForm
+    from apps.accounts.otp import verify_otp
+
+    phone = request.session.get("otp_phone")
+    if not phone:
+        return redirect("admin_login")
+
+    if request.method == "POST":
+        form = OTPForm(request.POST)
+        if form.is_valid():
+            token = form.cleaned_data["token"]
+            if verify_otp(phone, token):
+                try:
+                    user = User.objects.get(phone=phone, is_staff=True)
+                except User.DoesNotExist:
+                    messages.error(request, "Admin account not found.")
+                    return redirect("admin_login")
+                del request.session["otp_phone"]
+                login(request, user)
+                return redirect("portal_dashboard")
+            else:
+                form.add_error("token", "Invalid or expired code. Please try again.")
+    else:
+        form = OTPForm()
+    return render(request, "portal/admin_otp_verify.html", {"form": form, "phone": phone})
+
+
+def admin_logout_view(request):
+    from django.contrib.auth import logout
+    logout(request)
+    return redirect("admin_login")
+
+
+# ── Dashboard ─────────────────────────────────────────────────────────────────
 
 @staff_required
 def dashboard(request):
@@ -29,43 +118,41 @@ def dashboard(request):
         "pending_applications": LandApplication.objects.filter(status="pending").count(),
         "total_collections": CollectionRecord.objects.count(),
         "total_remittances": RemittanceRecord.objects.count(),
+        "total_staff": StaffRecord.objects.count(),
     }
-    recent_enrollments = EnrollmentRecord.objects.order_by("-created_at")[:5]
+    recent_enrollments = EnrollmentRecord.objects.filter(is_archived=False).order_by("-created_at")[:5]
     return render(request, "portal/dashboard.html", {"stats": stats, "recent_enrollments": recent_enrollments})
 
 
+# ── Enrollment ────────────────────────────────────────────────────────────────
+
 @staff_required
 def enrollment_list(request):
-    qs = EnrollmentRecord.objects.all()
-    # Filters
+    show_archived = request.GET.get("archived") == "1"
+    qs = EnrollmentRecord.objects.filter(is_archived=show_archived)
+
     status_filter = request.GET.get("status", "")
     cooperative_filter = request.GET.get("cooperative", "")
-    cmn_filter = request.GET.get("cmn", "").strip()
     search = request.GET.get("q", "").strip()
 
     if status_filter:
         qs = qs.filter(status=status_filter)
     if cooperative_filter:
         qs = qs.filter(cooperative=cooperative_filter)
-    if cmn_filter:
-        qs = qs.filter(cmn__icontains=cmn_filter)
     if search:
         qs = qs.filter(
-            Q(first_name__icontains=search) |
-            Q(last_name__icontains=search) |
-            Q(email__icontains=search) |
-            Q(pf_no__icontains=search)
+            Q(first_name__icontains=search) | Q(last_name__icontains=search) |
+            Q(phone__icontains=search) | Q(pf_no__icontains=search)
         )
 
-    ctx = {
+    return render(request, "portal/enrollment_list.html", {
         "enrollments": qs,
         "status_filter": status_filter,
         "cooperative_filter": cooperative_filter,
-        "cmn_filter": cmn_filter,
         "search": search,
+        "show_archived": show_archived,
         "cooperative_choices": settings.PROJECT_CONFIG["COOPERATIVE_CHOICES"],
-    }
-    return render(request, "portal/enrollment_list.html", ctx)
+    })
 
 
 @staff_required
@@ -80,39 +167,21 @@ def approve_enrollment(request, pk):
     if enrollment.status != STATUS_PENDING:
         messages.warning(request, "This enrollment has already been processed.")
         return redirect("portal_enrollment_detail", pk=pk)
-
     if request.method == "POST":
-        # Create user account
-        temp_password = secrets.token_urlsafe(12)
-        user = User.objects.create_user(
-            email=enrollment.email,
-            password=temp_password,
-            is_active=True,
+        # Create user if not exists
+        user, created = User.objects.get_or_create(
+            phone=normalize_phone(enrollment.phone),
+            defaults={"is_active": True, "pf_no": enrollment.pf_no or None},
         )
+        if created:
+            user.set_unusable_password()
+            user.save()
         enrollment.status = STATUS_APPROVED
         enrollment.linked_user = user
         enrollment.rejection_reason = ""
         enrollment.save()
-
-        # Send credentials email
-        send_mail(
-            subject=f"[{settings.PROJECT_CONFIG['PROJECT_NAME']}] Enrollment Approved — Your Login Credentials",
-            message=(
-                f"Dear {enrollment.full_name},\n\n"
-                f"Your enrollment has been approved.\n\n"
-                f"Login at: {request.build_absolute_uri('/login/')}\n"
-                f"Email: {enrollment.email}\n"
-                f"Temporary Password: {temp_password}\n\n"
-                f"Please change your password after first login.\n\n"
-                f"Regards,\n{settings.PROJECT_CONFIG['PROJECT_NAME']} Team"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[enrollment.email],
-            fail_silently=True,
-        )
-        messages.success(request, f"Enrollment approved. Login credentials sent to {enrollment.email}.")
+        messages.success(request, f"Enrollment approved for {enrollment.full_name}.")
         return redirect("portal_enrollment_detail", pk=pk)
-
     return render(request, "portal/enrollment_approve_confirm.html", {"enrollment": enrollment})
 
 
@@ -122,24 +191,36 @@ def reject_enrollment(request, pk):
     if enrollment.status != STATUS_PENDING:
         messages.warning(request, "This enrollment has already been processed.")
         return redirect("portal_enrollment_detail", pk=pk)
-
     if request.method == "POST":
         reason = request.POST.get("reason", "").strip()
         enrollment.status = STATUS_REJECTED
         enrollment.rejection_reason = reason
         enrollment.save()
-        messages.error(request, f"Enrollment rejected.")
+        messages.error(request, "Enrollment rejected.")
         return redirect("portal_enrollment_detail", pk=pk)
-
     return render(request, "portal/enrollment_reject_confirm.html", {"enrollment": enrollment})
 
 
 @staff_required
+def archive_enrollment(request, pk):
+    enrollment = get_object_or_404(EnrollmentRecord, pk=pk)
+    if request.method == "POST":
+        enrollment.is_archived = not enrollment.is_archived
+        enrollment.save(update_fields=["is_archived"])
+        action = "archived" if enrollment.is_archived else "restored"
+        messages.success(request, f"Enrollment {action}.")
+    return redirect("portal_enrollment_list")
+
+
+# ── Applications ──────────────────────────────────────────────────────────────
+
+@staff_required
 def applications_list(request):
-    qs = LandApplication.objects.select_related("enrollment")
+    show_archived = request.GET.get("archived") == "1"
+    qs = LandApplication.objects.filter(is_archived=show_archived).select_related("enrollment")
+
     status_filter = request.GET.get("status", "")
     search = request.GET.get("q", "").strip()
-
     if status_filter:
         qs = qs.filter(status=status_filter)
     if search:
@@ -148,11 +229,11 @@ def applications_list(request):
             Q(enrollment__first_name__icontains=search) |
             Q(enrollment__last_name__icontains=search)
         )
-
     return render(request, "portal/applications_list.html", {
         "applications": qs,
         "status_filter": status_filter,
         "search": search,
+        "show_archived": show_archived,
     })
 
 
@@ -163,24 +244,191 @@ def application_detail(request, pk):
 
 
 @staff_required
+def archive_application(request, pk):
+    app = get_object_or_404(LandApplication, pk=pk)
+    if request.method == "POST":
+        app.is_archived = not app.is_archived
+        app.save(update_fields=["is_archived"])
+        action = "archived" if app.is_archived else "restored"
+        messages.success(request, f"Application {action}.")
+    return redirect("portal_applications_list")
+
+
+# ── Collections ───────────────────────────────────────────────────────────────
+
+@staff_required
 def collections_list(request):
-    qs = CollectionRecord.objects.select_related("application__enrollment")
+    show_archived = request.GET.get("archived") == "1"
+    qs = CollectionRecord.objects.filter(is_archived=show_archived).select_related("application__enrollment")
     search = request.GET.get("q", "").strip()
     if search:
         qs = qs.filter(
             Q(receipt_no__icontains=search) |
             Q(application__enrollment__last_name__icontains=search)
         )
-    return render(request, "portal/collections_list.html", {"collections": qs, "search": search})
+    return render(request, "portal/collections_list.html", {
+        "collections": qs, "search": search, "show_archived": show_archived,
+    })
 
 
 @staff_required
+def archive_collection(request, pk):
+    col = get_object_or_404(CollectionRecord, pk=pk)
+    if request.method == "POST":
+        col.is_archived = not col.is_archived
+        col.save(update_fields=["is_archived"])
+        action = "archived" if col.is_archived else "restored"
+        messages.success(request, f"Collection {action}.")
+    return redirect("portal_collections_list")
+
+
+# ── Remittances ───────────────────────────────────────────────────────────────
+
+@staff_required
 def remittances_list(request):
-    qs = RemittanceRecord.objects.all()
+    show_archived = request.GET.get("archived") == "1"
+    qs = RemittanceRecord.objects.filter(is_archived=show_archived)
     status_filter = request.GET.get("status", "")
     if status_filter:
         qs = qs.filter(status=status_filter)
     return render(request, "portal/remittances_list.html", {
-        "remittances": qs,
-        "status_filter": status_filter,
+        "remittances": qs, "status_filter": status_filter, "show_archived": show_archived,
     })
+
+
+@staff_required
+def archive_remittance(request, pk):
+    rem = get_object_or_404(RemittanceRecord, pk=pk)
+    if request.method == "POST":
+        rem.is_archived = not rem.is_archived
+        rem.save(update_fields=["is_archived"])
+        action = "archived" if rem.is_archived else "restored"
+        messages.success(request, f"Remittance {action}.")
+    return redirect("portal_remittances_list")
+
+
+# ── Staff Records ─────────────────────────────────────────────────────────────
+
+@staff_required
+def staff_list(request):
+    search = request.GET.get("q", "").strip()
+    qs = StaffRecord.objects.all()
+    if search:
+        qs = qs.filter(
+            Q(name__icontains=search) | Q(pf_no__icontains=search) |
+            Q(phone__icontains=search) | Q(membership_no__icontains=search)
+        )
+    return render(request, "portal/staff_list.html", {"staff": qs, "search": search})
+
+
+@staff_required
+def staff_detail(request, pk):
+    record = get_object_or_404(StaffRecord, pk=pk)
+    return render(request, "portal/staff_detail.html", {"record": record})
+
+
+@staff_required
+def staff_import(request):
+    if request.method == "POST":
+        form = StaffImportForm(request.POST, request.FILES)
+        if form.is_valid():
+            result = _process_staff_import(request.FILES["file"])
+            messages.success(
+                request,
+                f"Import complete — {result['created']} created, {result['updated']} updated, "
+                f"{result['skipped']} skipped (invalid/duplicate)."
+            )
+            return redirect("portal_staff_list")
+    else:
+        form = StaffImportForm()
+    return render(request, "portal/staff_import.html", {"form": form})
+
+
+def _process_staff_import(uploaded_file):
+    import openpyxl
+    wb = openpyxl.load_workbook(uploaded_file, read_only=True, data_only=True)
+    ws = wb.active
+
+    created = updated = skipped = 0
+
+    for row in ws.iter_rows(min_row=5, values_only=True):  # rows 1-4 are headers/title
+        serial_no = row[0]
+        if serial_no is None:
+            continue  # blank row
+
+        name = str(row[1] or "").strip()
+        pf_no = str(row[2] or "").strip()
+        membership_no = str(row[3] or "").strip()
+        grade_level = str(row[4] or "").strip()
+        land_use = str(row[5] or "").strip()
+        plot_no = str(row[6] or "").strip()
+        street_no = str(row[7] or "").strip()
+        plot_size = str(row[8] or "").strip()
+        house_no = str(row[9] or "").strip()
+        remarks_subscribed = str(row[10] or "").strip()
+        remarks_audit = str(row[11] or "").strip()
+        remarks_allocated = str(row[12] or "").strip() if len(row) > 12 else ""
+        remarks_received = str(row[13] or "").strip() if len(row) > 13 else ""
+        raw_phone = str(row[14] or "").strip() if len(row) > 14 else ""
+
+        if not pf_no or not name:
+            skipped += 1
+            continue
+
+        # Validate + normalize phone
+        normalized_phone = ""
+        if raw_phone:
+            try:
+                parsed = phonenumbers.parse(raw_phone, "NG")
+                if phonenumbers.is_valid_number(parsed):
+                    normalized_phone = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+            except phonenumbers.NumberParseException:
+                pass
+
+        # Determine cooperative from membership_no prefix
+        cooperative = ""
+        mn_upper = membership_no.upper()
+        for coop in ["UPIL", "SPEF", "PREME", "PREM"]:
+            if coop in mn_upper:
+                cooperative = coop.replace("PREM", "PREME")
+                break
+
+        defaults = {
+            "serial_no": serial_no if isinstance(serial_no, int) else None,
+            "name": name,
+            "membership_no": membership_no,
+            "grade_level": grade_level,
+            "land_use": land_use,
+            "plot_no": str(plot_no),
+            "street_no": str(street_no),
+            "plot_size": str(plot_size),
+            "house_no": str(house_no),
+            "cooperative": cooperative,
+            "phone": normalized_phone,
+            "remarks_subscribed": remarks_subscribed,
+            "remarks_audit": remarks_audit,
+            "remarks_allocated": remarks_allocated,
+            "remarks_received": remarks_received,
+        }
+
+        staff, was_created = StaffRecord.objects.update_or_create(pf_no=pf_no, defaults=defaults)
+
+        # Auto-create User account if phone is valid and no user yet
+        if normalized_phone and not staff.linked_user_id:
+            user, user_created = User.objects.get_or_create(
+                phone=normalized_phone,
+                defaults={"pf_no": pf_no, "is_active": True, "profile_complete": False},
+            )
+            if user_created:
+                user.set_unusable_password()
+                user.save()
+            staff.linked_user = user
+            staff.save(update_fields=["linked_user"])
+
+        if was_created:
+            created += 1
+        else:
+            updated += 1
+
+    wb.close()
+    return {"created": created, "updated": updated, "skipped": skipped}

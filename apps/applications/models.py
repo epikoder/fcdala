@@ -23,6 +23,7 @@ class LandApplication(models.Model):
     date_applied = models.DateTimeField(auto_now_add=True)
     date_allocated = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True)
+    is_archived = models.BooleanField(default=False)
     processed_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.SET_NULL, related_name="processed_applications"
     )

@@ -1,0 +1,99 @@
+{% extends "portal/base.html" %}
+{% block title %}Add Land — {{ PROJECT_CONFIG.PROJECT_NAME }}{% endblock %}
+{% block breadcrumb %}Land Management / Add Land{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-extrabold" style="color:#0a2342;">Add New Land Record</h1>
+    <p class="text-sm text-gray-400 mt-1">Each land entry receives a unique verification code automatically.</p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <!-- Physical Details -->
+    <div class="bg-white rounded-xl border shadow-sm p-6 mb-5" style="border-color:#e5eaf2;">
+      <h2 class="text-sm font-extrabold uppercase tracking-wide mb-4" style="color:#0a2342;">Physical Details</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Plot Number <span class="text-red-500">*</span></label>
+          <input type="text" name="plot_no" required placeholder="e.g. A1" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Street Number</label>
+          <input type="text" name="street_no" placeholder="e.g. ST-01" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"/>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Location / District <span class="text-red-500">*</span></label>
+          <input type="text" name="location" required placeholder="e.g. Maitama, Abuja FCT" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Plot Size (m²)</label>
+          <input type="number" name="plot_size" step="0.01" placeholder="e.g. 450.00" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Land Use</label>
+          <select name="land_use" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;">
+            {% for val, label in land_use_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Description / Notes</label>
+          <textarea name="description" rows="2" placeholder="Any additional details about this plot..." class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Link to Staff Record -->
+    <div class="bg-white rounded-xl border shadow-sm p-6 mb-5" style="border-color:#e5eaf2;">
+      <h2 class="text-sm font-extrabold uppercase tracking-wide mb-1" style="color:#0a2342;">Link to Imported Staff Record</h2>
+      <p class="text-xs text-gray-400 mb-4">Optional. Links this plot to an existing staff digitalization record.</p>
+      <select name="staff_record_id" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;">
+        <option value="">— Not linked —</option>
+        {% for sr in staff_records %}
+        <option value="{{ sr.pk }}">{{ sr.name }} · PF: {{ sr.pf_no }} · Plot: {{ sr.plot_no }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Initial Allocation -->
+    <div class="bg-white rounded-xl border shadow-sm p-6 mb-6" style="border-color:#e5eaf2;">
+      <h2 class="text-sm font-extrabold uppercase tracking-wide mb-1" style="color:#0a2342;">Initial Allocation</h2>
+      <p class="text-xs text-gray-400 mb-4">Optionally allocate this land to an FCDA staff member now. This creates the first log entry automatically.</p>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Allocate To (Staff)</label>
+          <select name="initial_holder" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;">
+            <option value="">— Leave unallocated —</option>
+            {% for u in staff_users %}
+            <option value="{{ u.pk }}">{{ u.get_full_name|default:u.phone }} {% if u.pf_no %}· {{ u.pf_no }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Allocation Date</label>
+          <input type="date" name="allocation_date" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"/>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Allocation Notes</label>
+          <input type="text" name="allocation_notes" placeholder="e.g. As per FCDA gazette ref. No. XXXX" class="w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style="border-color:#d1d9e6;"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <a href="{% url 'portal_land_list' %}" class="text-sm text-gray-400 hover:text-gray-600 inline-flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Cancel
+      </a>
+      <button type="submit" class="px-6 py-3 rounded-lg font-bold text-sm text-white shadow hover:opacity-90"
+              style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+        Create Land Record
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

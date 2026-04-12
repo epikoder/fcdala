@@ -1,37 +1,70 @@
+import phonenumbers
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 
 
+def normalize_phone(phone: str) -> str:
+    """Normalize to E.164 format, defaulting to Nigeria (+234)."""
+    try:
+        parsed = phonenumbers.parse(phone, "NG")
+        if phonenumbers.is_valid_number(parsed):
+            return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+    except phonenumbers.NumberParseException:
+        pass
+    return phone
+
+
 class UserManager(BaseUserManager):
-    def create_user(self, email, password=None, **extra_fields):
-        if not email:
-            raise ValueError("Email is required")
-        email = self.normalize_email(email)
-        user = self.model(email=email, **extra_fields)
+    def create_user(self, phone, password=None, **extra_fields):
+        if not phone:
+            raise ValueError("Phone number is required")
+        phone = normalize_phone(phone)
+        user = self.model(phone=phone, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, email, password=None, **extra_fields):
+    def create_superuser(self, phone, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
-        return self.create_user(email, password, **extra_fields)
+        extra_fields.setdefault("profile_complete", True)
+        return self.create_user(phone, password, **extra_fields)
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(unique=True)
-    is_active = models.BooleanField(default=False)  # Activated only after admin approval
+    phone = models.CharField(max_length=20, unique=True)
+    pf_no = models.CharField(max_length=50, unique=True, blank=True, null=True)
+    email = models.EmailField(blank=True)
+    is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+    profile_complete = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
 
     objects = UserManager()
 
-    USERNAME_FIELD = "email"
+    USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = []
 
     def __str__(self):
-        return self.email
+        return self.phone
+
+    def get_full_name(self):
+        """Return the staff/enrollment record name if available, else phone."""
+        rec = getattr(self, "enrollment", None)
+        if rec and rec.first_name:
+            parts = [rec.first_name, getattr(rec, "middle_name", ""), rec.last_name]
+            return " ".join(p for p in parts if p).strip() or self.phone
+        sr = getattr(self, "staffrecord", None)
+        if sr and sr.name:
+            return sr.name
+        return self.phone
+
+    def get_short_name(self):
+        rec = getattr(self, "enrollment", None)
+        if rec and rec.first_name:
+            return rec.first_name
+        return self.phone
 
 
 STATUS_PENDING = "pending"
@@ -45,16 +78,14 @@ ENROLLMENT_STATUS_CHOICES = [
 
 
 class EnrollmentRecord(models.Model):
-    """
-    Stores all 4 signup steps progressively.
-    A User account is only created when admin approves.
-    """
+    """Stores all 4 onboarding steps progressively."""
     # Meta
     status = models.CharField(max_length=20, choices=ENROLLMENT_STATUS_CHOICES, default=STATUS_PENDING)
     step_completed = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     rejection_reason = models.TextField(blank=True)
+    is_archived = models.BooleanField(default=False)
     linked_user = models.OneToOneField(
         User, null=True, blank=True, on_delete=models.SET_NULL, related_name="enrollment"
     )
@@ -63,14 +94,14 @@ class EnrollmentRecord(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     middle_name = models.CharField(max_length=100, blank=True)
-    email = models.EmailField(unique=True)
+    email = models.EmailField(blank=True)
     phone = models.CharField(max_length=20)
-    membership = models.CharField(max_length=20)
-    cooperative = models.CharField(max_length=10)
-    cmn = models.CharField(max_length=50, verbose_name="Cooperative Membership No. (CMN)")
+    membership = models.CharField(max_length=20, blank=True)
+    cooperative = models.CharField(max_length=10, blank=True)
+    cmn = models.CharField(max_length=50, blank=True, verbose_name="Cooperative Membership No. (CMN)")
 
     # Step 2: Employment Details
-    pf_no = models.CharField(max_length=50, verbose_name="PF No. (Pension File No.)", blank=True)
+    pf_no = models.CharField(max_length=50, blank=True, verbose_name="PF No. (Pension File No.)")
     department = models.CharField(max_length=200, blank=True)
     grade_level = models.CharField(max_length=10, blank=True)
     ippis_no = models.CharField(max_length=50, verbose_name="IPPIS No.", blank=True)
@@ -111,3 +142,37 @@ class EnrollmentRecord(models.Model):
             STATUS_APPROVED: "badge-success",
             STATUS_REJECTED: "badge-error",
         }.get(self.status, "badge-neutral")
+
+
+class StaffRecord(models.Model):
+    """Pre-imported staff data from xlsx. Acts as enrollment gate."""
+    serial_no = models.PositiveIntegerField(null=True, blank=True)
+    name = models.CharField(max_length=200)
+    pf_no = models.CharField(max_length=50, unique=True)
+    membership_no = models.CharField(max_length=100, blank=True)
+    grade_level = models.CharField(max_length=10, blank=True)
+    land_use = models.CharField(max_length=200, blank=True)
+    plot_no = models.CharField(max_length=50, blank=True)
+    street_no = models.CharField(max_length=50, blank=True)
+    plot_size = models.CharField(max_length=50, blank=True, verbose_name="Plot Size (sq m)")
+    house_no = models.CharField(max_length=50, blank=True)
+    cooperative = models.CharField(max_length=20, blank=True)
+    location = models.CharField(max_length=200, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    remarks_subscribed = models.CharField(max_length=50, blank=True)
+    remarks_audit = models.CharField(max_length=50, blank=True)
+    remarks_allocated = models.CharField(max_length=50, blank=True)
+    remarks_received = models.CharField(max_length=50, blank=True)
+    imported_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+    linked_user = models.OneToOneField(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="staff_record"
+    )
+
+    class Meta:
+        verbose_name = "Staff Record"
+        verbose_name_plural = "Staff Records"
+        ordering = ["serial_no", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.pf_no})"

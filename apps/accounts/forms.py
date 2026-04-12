@@ -1,3 +1,4 @@
+import phonenumbers
 from django import forms
 from django.conf import settings
 from .models import EnrollmentRecord
@@ -10,6 +11,54 @@ _textarea_cls = "w-full px-4 py-2.5 rounded-lg border text-sm outline-none trans
 _file_cls = "w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:cursor-pointer"
 
 
+def validate_ng_phone(value: str) -> str:
+    """Validate and return E.164 phone. Raises ValidationError if invalid."""
+    try:
+        parsed = phonenumbers.parse(value, "NG")
+        if phonenumbers.is_valid_number(parsed):
+            return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+    except phonenumbers.NumberParseException:
+        pass
+    raise forms.ValidationError("Enter a valid Nigerian phone number (e.g. 0812 345 6789).")
+
+
+class PhoneLoginForm(forms.Form):
+    phone = forms.CharField(
+        max_length=20,
+        label="Phone Number",
+        widget=forms.TextInput(attrs={
+            "placeholder": "e.g. 0812 345 6789",
+            "class": _input_cls,
+            "autofocus": True,
+        }),
+    )
+
+    def clean_phone(self):
+        return validate_ng_phone(self.cleaned_data["phone"])
+
+
+class OTPForm(forms.Form):
+    token = forms.CharField(
+        max_length=6,
+        min_length=6,
+        label="Verification Code",
+        widget=forms.TextInput(attrs={
+            "placeholder": "6-digit code",
+            "class": _input_cls + " text-center text-2xl tracking-widest font-bold",
+            "inputmode": "numeric",
+            "autocomplete": "one-time-code",
+            "autofocus": True,
+        }),
+    )
+
+
+class StaffImportForm(forms.Form):
+    file = forms.FileField(
+        label="Excel File (.xlsx)",
+        widget=forms.FileInput(attrs={"accept": ".xlsx", "class": _file_cls}),
+    )
+
+
 class EnrollmentStep1Form(forms.ModelForm):
     class Meta:
         model = EnrollmentRecord
@@ -20,10 +69,14 @@ class EnrollmentStep1Form(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["membership"].widget = forms.Select(choices=[("", "— Select membership —")] + CFG["MEMBERSHIP_CHOICES"])
         self.fields["cooperative"].widget = forms.Select(choices=[("", "— Select cooperative —")] + CFG["COOPERATIVE_CHOICES"])
+        self.fields["email"].required = False
         for field in self.fields.values():
             field.widget.attrs["class"] = _input_cls
             if isinstance(field.widget, forms.Select):
                 field.widget.attrs["class"] = _select_cls
+
+    def clean_phone(self):
+        return validate_ng_phone(self.cleaned_data["phone"])
 
 
 class EnrollmentStep2Form(forms.ModelForm):
