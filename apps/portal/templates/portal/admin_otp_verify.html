@@ -24,7 +24,7 @@
         </div>
         <h1 class="text-xl font-extrabold text-white mb-1">Verify Your Identity</h1>
         <p class="text-blue-200 text-sm">A 6-digit code was sent to</p>
-        <p class="text-yellow-300 font-semibold text-sm mt-1">{{ phone }}</p>
+        <p class="text-yellow-300 font-semibold text-sm mt-1">{{ masked|default:phone }}</p>
       </div>
 
       <div class="px-8 py-8">
@@ -64,7 +64,7 @@
                  stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
-            Back — use a different number
+            Back — sign in again
           </a>
         </div>
 

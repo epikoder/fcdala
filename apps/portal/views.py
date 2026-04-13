@@ -15,6 +15,7 @@ from apps.accounts.models import (
 from apps.applications.models import LandApplication
 from apps.payments.models import CollectionRecord, RemittanceRecord
 from apps.accounts.forms import StaffImportForm
+from .models import PortalSettings
 
 
 def _build_url(host_name, path, request):
@@ -44,30 +45,44 @@ def staff_required(view_func):
 # ── Admin login / OTP / logout ───────────────────────────────────────────────
 
 def admin_login_view(request):
-    from apps.accounts.forms import PhoneLoginForm
+    """Admin (executive) login: email + password, then OTP is sent to registered phone."""
+    from apps.accounts.forms import AdminEmailLoginForm
     from apps.accounts.otp import generate_otp
     from apps.accounts.sms import send_otp_sms
+    from django.contrib.auth.hashers import check_password
 
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("portal_dashboard")
 
     if request.method == "POST":
-        form = PhoneLoginForm(request.POST)
+        form = AdminEmailLoginForm(request.POST)
         if form.is_valid():
-            phone = form.cleaned_data["phone"]
+            email = form.cleaned_data["email"].lower().strip()
+            password = form.cleaned_data["password"]
+            # Authenticate: email + password
             try:
-                user = User.objects.get(phone=phone)
-                if not user.is_staff:
-                    form.add_error("phone", "This portal is for admin staff only.")
-                else:
-                    token = generate_otp(phone)
-                    send_otp_sms(phone, token)
-                    request.session["otp_phone"] = phone
-                    return redirect("admin_otp_verify")
+                user = User.objects.get(email__iexact=email, is_staff=True, is_active=True)
             except User.DoesNotExist:
-                form.add_error("phone", "No admin account found for this phone number.")
+                form.add_error("email", "No admin account found with this email address.")
+                return render(request, "portal/admin_login.html", {"form": form})
+
+            if not user.check_password(password):
+                form.add_error("password", "Incorrect password.")
+                return render(request, "portal/admin_login.html", {"form": form})
+
+            # Credentials valid — send OTP to admin's registered phone
+            if not user.phone:
+                messages.error(request, "Your account has no registered phone number. Contact IT support.")
+                return render(request, "portal/admin_login.html", {"form": form})
+
+            token = generate_otp(user.phone)
+            send_otp_sms(user.phone, token)
+            request.session["otp_phone"] = user.phone
+            request.session["otp_admin"] = True
+            masked = "***" + user.phone[-4:]
+            return redirect("admin_otp_verify")
     else:
-        form = PhoneLoginForm()
+        form = AdminEmailLoginForm()
     return render(request, "portal/admin_login.html", {"form": form})
 
 
@@ -77,8 +92,10 @@ def admin_otp_verify(request):
     from apps.accounts.otp import verify_otp
 
     phone = request.session.get("otp_phone")
-    if not phone:
+    if not phone or not request.session.get("otp_admin"):
         return redirect("admin_login")
+
+    masked = "***" + phone[-4:]
 
     if request.method == "POST":
         form = OTPForm(request.POST)
@@ -91,13 +108,14 @@ def admin_otp_verify(request):
                     messages.error(request, "Admin account not found.")
                     return redirect("admin_login")
                 del request.session["otp_phone"]
+                del request.session["otp_admin"]
                 login(request, user)
                 return redirect("portal_dashboard")
             else:
                 form.add_error("token", "Invalid or expired code. Please try again.")
     else:
         form = OTPForm()
-    return render(request, "portal/admin_otp_verify.html", {"form": form, "phone": phone})
+    return render(request, "portal/admin_otp_verify.html", {"form": form, "phone": phone, "masked": masked})
 
 
 def admin_logout_view(request):
@@ -432,3 +450,30 @@ def _process_staff_import(uploaded_file):
 
     wb.close()
     return {"created": created, "updated": updated, "skipped": skipped}
+
+
+# ── Portal Settings (contact info shown on public pages) ─────────────────────
+
+@staff_required
+def portal_settings_view(request):
+    from django import forms as dj_forms
+
+    _cls = "w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+    _ta  = _cls + " resize-none"
+
+    ps = PortalSettings.get_solo()
+
+    if request.method == "POST":
+        ps.contact_phone   = request.POST.get("contact_phone", "").strip()
+        ps.contact_email   = request.POST.get("contact_email", "").strip()
+        ps.contact_address = request.POST.get("contact_address", "").strip()
+        ps.office_hours    = request.POST.get("office_hours", "").strip()
+        ps.save()
+        messages.success(request, "Portal settings saved.")
+        return redirect("portal_settings")
+
+    return render(request, "portal/settings.html", {
+        "ps": ps,
+        "input_cls": _cls,
+        "textarea_cls": _ta,
+    })

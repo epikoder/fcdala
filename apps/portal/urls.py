@@ -28,4 +28,7 @@ urlpatterns = [
     path("staff/", views.staff_list, name="portal_staff_list"),
     path("staff/import/", views.staff_import, name="portal_staff_import"),
     path("staff/<int:pk>/", views.staff_detail, name="portal_staff_detail"),
+
+    # Settings
+    path("settings/", views.portal_settings_view, name="portal_settings"),
 ]

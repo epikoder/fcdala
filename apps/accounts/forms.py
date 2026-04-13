@@ -37,6 +37,44 @@ class PhoneLoginForm(forms.Form):
         return validate_ng_phone(self.cleaned_data["phone"])
 
 
+class PfLoginForm(forms.Form):
+    """Staff login: PF number + OTP flow."""
+    pf_no = forms.CharField(
+        max_length=50,
+        label="PF Number",
+        widget=forms.TextInput(attrs={
+            "placeholder": "e.g. PF/C001",
+            "class": _input_cls,
+            "autofocus": True,
+            "autocomplete": "username",
+        }),
+    )
+
+    def clean_pf_no(self):
+        return self.cleaned_data["pf_no"].strip().upper()
+
+
+class AdminEmailLoginForm(forms.Form):
+    """Admin login: email + password, then OTP is sent to admin's phone."""
+    email = forms.EmailField(
+        label="Email Address",
+        widget=forms.EmailInput(attrs={
+            "placeholder": "admin@example.com",
+            "class": _input_cls,
+            "autofocus": True,
+            "autocomplete": "email",
+        }),
+    )
+    password = forms.CharField(
+        label="Password",
+        widget=forms.PasswordInput(attrs={
+            "placeholder": "Enter your password",
+            "class": _input_cls,
+            "autocomplete": "current-password",
+        }),
+    )
+
+
 class OTPForm(forms.Form):
     token = forms.CharField(
         max_length=6,

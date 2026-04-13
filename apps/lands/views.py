@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.models import User, StaffRecord
+from apps.portal.models import PortalSettings
 from .models import (
     Land, LandLog,
     LAND_STATUS_CHOICES, LAND_USE_CHOICES, LOG_ACTION_CHOICES,
@@ -18,23 +19,46 @@ from .models import (
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
 def _staff_users():
-    """All non-superuser staff users (potential land holders)."""
-    return User.objects.filter(is_active=True).exclude(is_superuser=True)
+    """All non-superuser staff users with related records pre-fetched."""
+    return (
+        User.objects
+        .filter(is_active=True, is_superuser=False)
+        .select_related("staff_record", "enrollment")
+        .order_by("pf_no")
+    )
 
 
 def _user_display(user):
     """Return best human-readable name for a User (phone-based auth model)."""
     if user is None:
         return ""
-    # Try linked enrollment record for a real name
+    sr = getattr(user, "staff_record", None)
+    if sr and sr.name:
+        return sr.name
     rec = getattr(user, "enrollment", None)
-    if rec:
+    if rec and rec.first_name:
         return rec.full_name or user.phone
-    # Try linked staff record
-    sr = getattr(user, "staffrecord", None)
-    if sr:
-        return sr.name or user.phone
     return user.phone
+
+
+def _staff_option_label(user):
+    """
+    Full label for a staff dropdown option:
+    e.g. "Aliyu Ibrahim Musa — GL-14 · PF/C001"
+    """
+    name = _user_display(user)
+    parts = [name]
+    sr = getattr(user, "staff_record", None)
+    rec = getattr(user, "enrollment", None)
+    # Grade level
+    gl = (sr.grade_level if sr else "") or (rec.grade_level if rec else "")
+    if gl:
+        parts.append(f"GL-{gl}")
+    # PF number
+    pf = user.pf_no or (sr.pf_no if sr else "") or (rec.pf_no if rec else "")
+    if pf:
+        parts.append(pf)
+    return " · ".join(parts) if len(parts) > 1 else name
 
 
 # ── Portal: Land List ──────────────────────────────────────────────────────────
@@ -75,7 +99,8 @@ def land_list(request):
 def land_detail(request, pk):
     land = get_object_or_404(Land.objects.select_related("current_holder", "staff_record"), pk=pk)
     logs = land.logs.select_related("from_user", "to_user", "logged_by").order_by("transaction_date", "created_at")
-    staff_users = _staff_users()
+    raw_users = _staff_users()
+    staff_users = [(u, _staff_option_label(u)) for u in raw_users]
     context = {
         "land": land,
         "logs": logs,
@@ -90,7 +115,8 @@ def land_detail(request, pk):
 
 @login_required
 def land_add(request):
-    staff_users = _staff_users()
+    raw_users = _staff_users()
+    staff_users = [(u, _staff_option_label(u)) for u in raw_users]
     staff_records = StaffRecord.objects.filter(land__isnull=True)  # unlinked records
 
     if request.method == "POST":
@@ -300,9 +326,12 @@ def land_verify(request):
         else:
             error = "No land record found for that code or plot number."
 
+    portal_settings = PortalSettings.get_solo()
+
     return render(request, "lands/land_verify.html", {
         "query": query,
         "land": land,
         "logs": logs,
         "error": error,
+        "portal_settings": portal_settings,
     })

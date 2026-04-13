@@ -146,6 +146,19 @@
           FCDA Staff Member
         </span>
       </div>
+      <!-- Contact note — no personal phone exposed -->
+      <div class="mt-4 pt-4 border-t text-center" style="border-color:#e5eaf2;">
+        <p class="text-xs text-gray-400">For official enquiries contact FCDA directly:</p>
+        {% if portal_settings.contact_phone %}
+        <p class="text-xs font-semibold mt-1" style="color:#0a2342;">📞 {{ portal_settings.contact_phone }}</p>
+        {% endif %}
+        {% if portal_settings.contact_email %}
+        <p class="text-xs font-semibold" style="color:#0a2342;">✉ {{ portal_settings.contact_email }}</p>
+        {% endif %}
+        {% if not portal_settings.contact_phone and not portal_settings.contact_email %}
+        <p class="text-xs text-gray-400 mt-1">Contact information not yet configured.</p>
+        {% endif %}
+      </div>
       {% elif land.status == "leased" %}
       <div class="text-center text-sm text-gray-500">
         <p class="font-semibold mb-1">Currently Leased</p>
@@ -216,8 +229,12 @@
   <!-- Disclaimer -->
   <div class="mt-5 p-4 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-700">
     <strong>Official FCDA Record.</strong> This information is sourced directly from the Federal Capital Development Authority's land management database.
-    For disputes, transfers or official inquiries, contact the FCDA Land Administration Department.
+    For disputes, transfers or official inquiries contact the FCDA Land Administration Department
+    {% if portal_settings.contact_phone %} at <strong>{{ portal_settings.contact_phone }}</strong>{% endif %}
+    {% if portal_settings.contact_email %} or <strong>{{ portal_settings.contact_email }}</strong>{% endif %}.
     Personal information of lessees and private buyers is not publicly disclosed.
+    {% if portal_settings.office_hours %}<br/><strong>Office Hours:</strong> {{ portal_settings.office_hours }}{% endif %}
+    {% if portal_settings.contact_address %}<br/><strong>Address:</strong> {{ portal_settings.contact_address }}{% endif %}
   </div>
   {% endif %}
 

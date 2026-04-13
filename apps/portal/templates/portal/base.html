@@ -15,6 +15,22 @@
       --b1: 0 0% 100%; --b2: 210 20% 97%; --b3: 210 14% 93%; --bc: 215 28% 17%;
       --in: 198 93% 40%; --su: 158 64% 35%; --wa: 43 96% 46%; --er: 0 72% 51%;
       --rounded-box: 0.5rem; --rounded-btn: 0.375rem;
+      color-scheme: light;
+    }
+    /* Force all form inputs to white background — overrides DaisyUI dark defaults */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+      background-color: #fff !important;
+      color: #1e293b !important;
+      border-color: #d1d9e6;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
     }
     .portal-sidebar { background: linear-gradient(180deg, #0a2342 0%, #0d2d56 60%, #0a2342 100%); }
     .portal-nav-link { display:flex; align-items:center; gap:0.625rem; padding:0.5rem 0.75rem; border-radius:0.5rem; font-size:0.8125rem; font-weight:500; color:rgba(186,210,255,0.8); transition:all 0.15s; }
@@ -45,7 +61,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <span class="text-xs text-gray-400 hidden sm:block">{{ user.phone }}</span>
+        <span class="text-xs text-gray-400 hidden sm:block">{{ user.email|default:user.phone }}</span>
         <span class="px-2 py-0.5 rounded text-xs font-bold text-white" style="background:#0a2342;">STAFF</span>
         <a href="{% url 'admin_logout' %}" class="text-xs text-gray-400 hover:text-gray-600 font-medium">Logout</a>
       </div>
@@ -131,6 +147,12 @@
           Import Records
         </a>
 
+        <p class="portal-nav-title">System</p>
+        <a href="{% url 'portal_settings' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'portal_settings' %}active{% endif %}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Settings
+        </a>
+
         <p class="portal-nav-title">Finance</p>
         <a href="{% url 'portal_collections_list' %}" class="portal-nav-link {% if 'collection' in request.resolver_match.url_name %}active{% endif %}">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -147,10 +169,10 @@
       <div class="px-4 py-4" style="border-top:1px solid rgba(255,255,255,0.08);">
         <div class="flex items-center gap-2.5">
           <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:rgba(255,255,255,0.15);">
-            {{ user.phone|slice:"-2:" }}
+            {{ user.get_full_name|slice:":1"|upper|default:"A" }}
           </div>
           <div class="min-w-0">
-            <p class="text-xs font-medium text-white truncate">{{ user.phone }}</p>
+            <p class="text-xs font-medium text-white truncate">{{ user.get_full_name|default:user.email }}</p>
             <p class="text-xs" style="color:rgba(186,210,255,0.5);">Administrator</p>
           </div>
         </div>

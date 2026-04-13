@@ -1,0 +1,63 @@
+{% extends "portal/base.html" %}
+{% block title %}Settings — {{ PROJECT_CONFIG.PROJECT_NAME }}{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-extrabold" style="color:#0a2342;">Portal Settings</h1>
+    <p class="text-sm text-gray-400 mt-1">Contact information shown on the public land verification page.</p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="bg-white rounded-xl border shadow-sm p-6 mb-5" style="border-color:#e5eaf2;">
+      <h2 class="text-sm font-extrabold uppercase tracking-wide mb-4" style="color:#0a2342;">Public Contact Information</h2>
+      <p class="text-xs text-gray-400 mb-5">These details appear on the public land verification page instead of any staff personal information.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Office Phone Number</label>
+          <input type="tel" name="contact_phone" value="{{ ps.contact_phone }}"
+                 placeholder="e.g. +234 9 523 4000"
+                 class="{{ input_cls }}" style="border-color:#d1d9e6;"/>
+          <p class="text-xs text-gray-400 mt-1">Displayed publicly as the enquiry number for land verification queries.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Office Email Address</label>
+          <input type="email" name="contact_email" value="{{ ps.contact_email }}"
+                 placeholder="e.g. land@fcda.gov.ng"
+                 class="{{ input_cls }}" style="border-color:#d1d9e6;"/>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Office Hours</label>
+          <input type="text" name="office_hours" value="{{ ps.office_hours }}"
+                 placeholder="e.g. Monday – Friday, 8:00 am – 5:00 pm"
+                 class="{{ input_cls }}" style="border-color:#d1d9e6;"/>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-gray-600">Physical Address</label>
+          <textarea name="contact_address" rows="3"
+                    placeholder="e.g. Area 11, Garki, Abuja, FCT"
+                    class="{{ textarea_cls }}" style="border-color:#d1d9e6;">{{ ps.contact_address }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <p class="text-xs text-gray-400">
+        {% if ps.updated_at %}Last saved: {{ ps.updated_at|date:"d M Y, H:i" }}{% endif %}
+      </p>
+      <button type="submit"
+              class="px-6 py-3 rounded-lg font-bold text-sm text-white shadow hover:opacity-90"
+              style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
+        Save Settings
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

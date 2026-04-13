@@ -8,6 +8,7 @@ from django_hosts.resolvers import reverse_host
 from .models import EnrollmentRecord, User, StaffRecord, normalize_phone
 from .forms import (
     PhoneLoginForm,
+    PfLoginForm,
     OTPForm,
     EnrollmentStep1Form,
     EnrollmentStep2Form,
@@ -45,24 +46,29 @@ def welcome(request):
     return render(request, "accounts/welcome.html")
 
 
-# ── OTP Login (step 1: phone) ─────────────────────────────────────────────────
+# ── OTP Login (step 1: PF number) ────────────────────────────────────────────
 
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(_post_login_redirect(request.user, request))
     if request.method == "POST":
-        form = PhoneLoginForm(request.POST)
+        form = PfLoginForm(request.POST)
         if form.is_valid():
-            phone = form.cleaned_data["phone"]
-            if not User.objects.filter(phone=phone).exists():
-                form.add_error("phone", "No account found for this phone number.")
+            pf_no = form.cleaned_data["pf_no"]
+            try:
+                user = User.objects.get(pf_no=pf_no, is_active=True)
+            except User.DoesNotExist:
+                form.add_error("pf_no", "No active account found for this PF number.")
             else:
+                phone = user.phone
                 token = generate_otp(phone)
                 send_otp_sms(phone, token)
                 request.session["otp_phone"] = phone
+                # Mask phone for display: show last 4 digits
+                masked = "***" + phone[-4:]
                 return redirect("otp_verify")
     else:
-        form = PhoneLoginForm()
+        form = PfLoginForm()
     return render(request, "accounts/login.html", {"form": form})
 
 
@@ -72,6 +78,8 @@ def otp_verify(request):
     phone = request.session.get("otp_phone")
     if not phone:
         return redirect("login")
+
+    masked = "***" + phone[-4:]
 
     if request.method == "POST":
         form = OTPForm(request.POST)
@@ -90,7 +98,7 @@ def otp_verify(request):
                 form.add_error("token", "Invalid or expired code. Please try again.")
     else:
         form = OTPForm()
-    return render(request, "accounts/otp_verify.html", {"form": form, "phone": phone})
+    return render(request, "accounts/otp_verify.html", {"form": form, "phone": phone, "masked": masked})
 
 
 def logout_view(request):
