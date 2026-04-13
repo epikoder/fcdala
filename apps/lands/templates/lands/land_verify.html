@@ -139,11 +139,11 @@
           {{ land.current_holder.get_full_name|default:"?"|slice:":1"|upper }}
         </div>
         <p class="font-bold text-base mb-0.5" style="color:#0a2342;">
-          {{ land.current_holder.get_full_name|default:"FCDA Staff" }}
+          {{ land.current_holder.get_full_name }}
         </p>
-        <p class="text-xs text-gray-400 mb-1">PF No: {{ land.current_holder.pf_no|default:"—" }}</p>
+        <p class="text-xs text-gray-400 mb-1">FCDA Staff</p>
         <span class="px-3 py-1 rounded-full text-xs font-bold text-white mt-1" style="background:#1a3a6e;">
-          FCDA Staff Member
+          Registered Holder
         </span>
       </div>
       <!-- Contact note — no personal phone exposed -->
@@ -208,11 +208,11 @@
             </div>
             <div class="flex items-center gap-2 text-xs mb-2 flex-wrap">
               <span class="px-2 py-1 rounded bg-white border text-gray-600" style="border-color:#e5eaf2;">
-                <span class="text-gray-400 font-bold uppercase text-[9px] mr-1">FROM</span>{{ log.from_display }}
+                <span class="text-gray-400 font-bold uppercase text-[9px] mr-1">FROM</span>{{ log.from_display_public }}
               </span>
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
               <span class="px-2 py-1 rounded bg-white border text-gray-600" style="border-color:#e5eaf2;">
-                <span class="text-gray-400 font-bold uppercase text-[9px] mr-1">TO</span>{{ log.to_display }}
+                <span class="text-gray-400 font-bold uppercase text-[9px] mr-1">TO</span>{{ log.to_display_public }}
               </span>
             </div>
             {% if log.notes %}<p class="text-xs text-gray-500">{{ log.notes }}</p>{% endif %}

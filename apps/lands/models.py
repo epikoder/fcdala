@@ -221,6 +221,7 @@ class LandLog(models.Model):
     def action_color(self):
         return ACTION_COLORS.get(self.action, "#64748b")
 
+    # ── Admin view: name + PF number ─────────────────────────────────────────
     def from_display(self):
         if self.from_user:
             name = self.from_user.get_full_name()
@@ -235,6 +236,21 @@ class LandLog(models.Model):
             name = self.to_user.get_full_name()
             pf = self.to_user.get_display_id()
             return f"{name} ({pf})" if pf and name != "FCDA Staff" else name
+        if self.to_party_name:
+            return self.to_party_name
+        return self.get_to_party_type_display()
+
+    # ── Public view: name only, no PF ────────────────────────────────────────
+    def from_display_public(self):
+        if self.from_user:
+            return self.from_user.get_full_name()
+        if self.from_party_name:
+            return self.from_party_name
+        return self.get_from_party_type_display()
+
+    def to_display_public(self):
+        if self.to_user:
+            return self.to_user.get_full_name()
         if self.to_party_name:
             return self.to_party_name
         return self.get_to_party_type_display()
