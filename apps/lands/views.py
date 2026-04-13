@@ -29,16 +29,10 @@ def _staff_users():
 
 
 def _user_display(user):
-    """Return best human-readable name for a User (phone-based auth model)."""
+    """Return best human-readable name for a User. Never exposes phone number."""
     if user is None:
         return ""
-    sr = getattr(user, "staff_record", None)
-    if sr and sr.name:
-        return sr.name
-    rec = getattr(user, "enrollment", None)
-    if rec and rec.first_name:
-        return rec.full_name or user.phone
-    return user.phone
+    return user.get_full_name()  # centralised — always name/title, never phone
 
 
 def _staff_option_label(user):

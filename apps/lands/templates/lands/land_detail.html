@@ -44,12 +44,12 @@
       <h2 class="text-xs font-extrabold uppercase tracking-wide mb-4 text-gray-500">Current Holder</h2>
       <div class="flex items-center gap-4">
         <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">
-          {{ land.current_holder.get_full_name|default:land.current_holder.phone|slice:":1"|upper }}
+          {{ land.current_holder.get_full_name|slice:":1"|upper }}
         </div>
         <div>
           <p class="font-bold" style="color:#0a2342;">{{ land.current_holder.get_full_name|default:"—" }}</p>
           <p class="text-sm text-gray-500">PF No: {{ land.current_holder.pf_no|default:"—" }}</p>
-          <p class="text-sm text-gray-500">Phone: {{ land.current_holder.phone }}</p>
+          <p class="text-sm text-gray-500">PF No: {{ land.current_holder.get_display_id }}</p>
         </div>
         <span class="ml-auto px-2.5 py-1 rounded-full text-xs font-bold text-white" style="background:#1a3a6e;">FCDA Staff</span>
       </div>
@@ -135,7 +135,7 @@
               </a>
               {% endif %}
 
-              <p class="text-[10px] text-gray-300 mt-2">Logged by {{ log.logged_by.phone|default:"system" }} · {{ log.created_at|date:"d M Y, H:i" }}</p>
+              <p class="text-[10px] text-gray-300 mt-2">Logged by {{ log.logged_by.get_full_name|default:"system" }} · {{ log.created_at|date:"d M Y, H:i" }}</p>
             </div>
           </div>
           {% endfor %}

@@ -87,7 +87,7 @@
         </td>
         <td class="px-4 py-3 text-gray-600">
           {% if land.current_holder %}
-            {{ land.current_holder.get_full_name|default:land.current_holder.phone }}
+            {{ land.current_holder.get_full_name }}
             {% if land.current_holder.pf_no %}<span class="text-xs text-gray-400">({{ land.current_holder.pf_no }})</span>{% endif %}
           {% else %}—{% endif %}
         </td>

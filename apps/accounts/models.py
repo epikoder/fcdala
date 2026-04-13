@@ -50,21 +50,38 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.phone
 
     def get_full_name(self):
-        """Return the staff/enrollment record name if available, else phone."""
+        """Return the best human-readable name. Never exposes phone number."""
+        # Try linked staff record first (pre-imported)
+        sr = getattr(self, "staff_record", None)
+        if sr and sr.name:
+            return sr.name.title()
+        # Try completed enrollment record
         rec = getattr(self, "enrollment", None)
         if rec and rec.first_name:
             parts = [rec.first_name, getattr(rec, "middle_name", ""), rec.last_name]
-            return " ".join(p for p in parts if p).strip() or self.phone
-        sr = getattr(self, "staffrecord", None)
-        if sr and sr.name:
-            return sr.name
-        return self.phone
+            name = " ".join(p for p in parts if p).strip()
+            if name:
+                return name
+        # Never fall back to phone — use a safe placeholder
+        return "FCDA Staff"
 
     def get_short_name(self):
+        sr = getattr(self, "staff_record", None)
+        if sr and sr.name:
+            return sr.name.split()[0].title()
         rec = getattr(self, "enrollment", None)
         if rec and rec.first_name:
             return rec.first_name
-        return self.phone
+        return "Staff"
+
+    def get_display_id(self):
+        """Return PF number or staff record ID for identification."""
+        if self.pf_no:
+            return self.pf_no
+        sr = getattr(self, "staff_record", None)
+        if sr and sr.pf_no:
+            return sr.pf_no
+        return f"ID#{self.pk}"
 
 
 STATUS_PENDING = "pending"

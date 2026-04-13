@@ -61,7 +61,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <span class="text-xs text-gray-400 hidden sm:block">{{ user.email|default:user.phone }}</span>
+        <span class="text-xs text-gray-400 hidden sm:block">{{ user.email|default:user.get_full_name }}</span>
         <span class="px-2 py-0.5 rounded text-xs font-bold text-white" style="background:#0a2342;">STAFF</span>
         <a href="{% url 'admin_logout' %}" class="text-xs text-gray-400 hover:text-gray-600 font-medium">Logout</a>
       </div>

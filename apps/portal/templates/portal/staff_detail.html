@@ -49,7 +49,7 @@
         <dl class="space-y-3 text-sm">
           <div class="flex justify-between"><dt style="color:#94a3b8;">Phone</dt><dd class="font-mono font-semibold" style="color:#0a2342;">{{ record.phone|default:"—" }}</dd></div>
           <div class="flex justify-between"><dt style="color:#94a3b8;">User Account</dt>
-            <dd>{% if record.linked_user %}<span class="text-green-600 font-semibold">{{ record.linked_user.phone }}</span>{% else %}<span style="color:#94a3b8;">Not created</span>{% endif %}</dd>
+            <dd>{% if record.linked_user %}<span class="text-green-600 font-semibold">{{ record.linked_user.get_full_name }} · {{ record.linked_user.get_display_id }}</span>{% else %}<span style="color:#94a3b8;">Not created</span>{% endif %}</dd>
           </div>
           <div class="flex justify-between"><dt style="color:#94a3b8;">Profile Complete</dt>
             <dd>{% if record.linked_user and record.linked_user.profile_complete %}<span class="text-green-600 font-semibold">Yes</span>{% else %}<span style="color:#94a3b8;">No</span>{% endif %}</dd>
