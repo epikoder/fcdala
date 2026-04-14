@@ -7,7 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config("SECRET_KEY", default="django-insecure-1ok225#@7wsq^-aw+^^fzz#6vbk%3%0oqmq-ko1z70kih!i&=6")
 DEBUG = config("DEBUG", default=True, cast=bool)
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="fcta.local,admin.fcta.local,localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="fcta.local,admin.fcta.local,localhost,127.0.0.1,75.119.139.150").split(",")
 
 # Subdomain settings
 PARENT_HOST = config("PARENT_HOST", default="localhost")
