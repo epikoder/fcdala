@@ -3,8 +3,6 @@ from django.contrib.auth import login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
-from django_hosts.resolvers import reverse_host
-
 from .models import EnrollmentRecord, User, StaffRecord, normalize_phone
 from .forms import (
     PhoneLoginForm,
@@ -19,20 +17,9 @@ from .otp import generate_otp, verify_otp
 from .sms import send_otp_sms
 
 
-# ── Routing helper ───────────────────────────────────────────────────────────
-
-def _build_url(host_name, path, request):
-    scheme = request.scheme
-    host = reverse_host(host_name)
-    port = request.get_port()
-    default_port = "443" if scheme == "https" else "80"
-    port_suffix = f":{port}" if port != default_port else ""
-    return f"{scheme}://{host}{port_suffix}{path}"
-
-
 def _post_login_redirect(user, request):
     if user.is_staff:
-        return _build_url("admin", "/", request)
+        return "/admin/"
     if not user.profile_complete:
         return "/app/onboarding/"
     return "/app/"
@@ -109,7 +96,7 @@ def logout_view(request):
 @login_required(login_url="/login/")
 def dashboard(request):
     if request.user.is_staff:
-        return redirect(_build_url("admin", "/", request))
+        return redirect("/admin/")
     if not request.user.profile_complete:
         return redirect("/app/onboarding/")
     enrollment = getattr(request.user, "enrollment", None)

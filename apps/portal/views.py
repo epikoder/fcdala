@@ -6,8 +6,6 @@ from django.contrib import messages
 from django.db.models import Q
 from django.core.mail import send_mail
 from django.conf import settings
-from django_hosts.resolvers import reverse_host
-
 from apps.accounts.models import (
     EnrollmentRecord, User, StaffRecord,
     STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED, normalize_phone,
@@ -19,24 +17,14 @@ from apps.accounts.forms import StaffImportForm
 from .models import PortalSettings
 
 
-def _build_url(host_name, path, request):
-    scheme = request.scheme
-    host = reverse_host(host_name)
-    port = request.get_port()
-    default_port = "443" if scheme == "https" else "80"
-    port_suffix = f":{port}" if port != default_port else ""
-    return f"{scheme}://{host}{port_suffix}{path}"
-
-
 def staff_required(view_func):
     from functools import wraps
 
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
-        login_url = _build_url("admin", "/login/", request)
         decorated = login_required(
-            user_passes_test(lambda u: u.is_staff, login_url=login_url)(view_func),
-            login_url=login_url,
+            user_passes_test(lambda u: u.is_staff, login_url="/admin/login/")(view_func),
+            login_url="/admin/login/",
         )
         return decorated(request, *args, **kwargs)
 
