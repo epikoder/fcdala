@@ -19,10 +19,10 @@ from .models import (
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
 def _staff_users():
-    """All non-superuser staff users with related records pre-fetched."""
+    """Active users who have a linked StaffRecord (imported staff only)."""
     return (
         User.objects
-        .filter(is_active=True, is_superuser=False)
+        .filter(is_active=True, is_superuser=False, staff_record__isnull=False)
         .select_related("staff_record", "enrollment")
         .order_by("pf_no")
     )

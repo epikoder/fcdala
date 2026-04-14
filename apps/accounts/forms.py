@@ -100,7 +100,7 @@ class StaffImportForm(forms.Form):
 class EnrollmentStep1Form(forms.ModelForm):
     class Meta:
         model = EnrollmentRecord
-        fields = ["first_name", "middle_name", "last_name", "email", "phone",
+        fields = ["first_name", "middle_name", "last_name", "email",
                   "membership", "cooperative", "cmn"]
 
     def __init__(self, *args, **kwargs):
@@ -108,13 +108,12 @@ class EnrollmentStep1Form(forms.ModelForm):
         self.fields["membership"].widget = forms.Select(choices=[("", "— Select membership —")] + CFG["MEMBERSHIP_CHOICES"])
         self.fields["cooperative"].widget = forms.Select(choices=[("", "— Select cooperative —")] + CFG["COOPERATIVE_CHOICES"])
         self.fields["email"].required = False
+        self.fields["cmn"].required = False
+        self.fields["cmn"].widget.attrs["readonly"] = True
         for field in self.fields.values():
             field.widget.attrs["class"] = _input_cls
             if isinstance(field.widget, forms.Select):
                 field.widget.attrs["class"] = _select_cls
-
-    def clean_phone(self):
-        return validate_ng_phone(self.cleaned_data["phone"])
 
 
 class EnrollmentStep2Form(forms.ModelForm):
@@ -128,10 +127,17 @@ class EnrollmentStep2Form(forms.ModelForm):
             choices=[("", "— Select grade level —")] + CFG["GRADE_LEVEL_CHOICES"]
         )
         self.fields["housing_mortgage_no"].required = False
+        self.fields["pf_no"].widget.attrs["readonly"] = True
+        self.fields["grade_level"].widget.attrs["disabled"] = True
+        self.fields["grade_level"].required = False
         for field in self.fields.values():
             field.widget.attrs["class"] = _input_cls
             if isinstance(field.widget, forms.Select):
                 field.widget.attrs["class"] = _select_cls
+
+    def clean_grade_level(self):
+        # disabled select won't POST — preserve the saved value
+        return self.instance.grade_level if self.instance else self.cleaned_data.get("grade_level")
 
 
 class EnrollmentStep3Form(forms.ModelForm):

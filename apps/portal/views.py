@@ -13,6 +13,7 @@ from apps.accounts.models import (
     STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED, normalize_phone,
 )
 from apps.applications.models import LandApplication
+from apps.lands.models import Land, LAND_STATUS_ALLOCATED, LAND_STATUS_AVAILABLE, LAND_USE_CHOICES
 from apps.payments.models import CollectionRecord, RemittanceRecord
 from apps.accounts.forms import StaffImportForm
 from .models import PortalSettings
@@ -443,6 +444,10 @@ def _process_staff_import(uploaded_file):
             staff.linked_user = user
             staff.save(update_fields=["linked_user"])
 
+        # Auto-create / update Land record if plot_no is present
+        if plot_no:
+            _sync_land_from_staff(staff)
+
         if was_created:
             created += 1
         else:
@@ -450,6 +455,44 @@ def _process_staff_import(uploaded_file):
 
     wb.close()
     return {"created": created, "updated": updated, "skipped": skipped}
+
+
+def _sync_land_from_staff(staff):
+    """Create or update a Land record from a StaffRecord's allocation data."""
+    from decimal import Decimal, InvalidOperation
+
+    # Map free-text land use to model choices
+    land_use_map = {choice[1].lower(): choice[0] for choice in LAND_USE_CHOICES}
+    raw_use = (staff.land_use or "").strip().lower()
+    land_use_val = land_use_map.get(raw_use, "residential")
+
+    # Convert plot_size string to Decimal
+    try:
+        plot_size_val = Decimal(staff.plot_size) if staff.plot_size else None
+    except InvalidOperation:
+        plot_size_val = None
+
+    holder = staff.linked_user
+    status = LAND_STATUS_ALLOCATED if holder else LAND_STATUS_AVAILABLE
+
+    land_defaults = {
+        "plot_no":        staff.plot_no,
+        "street_no":      staff.street_no or "",
+        "location":       staff.location or "",
+        "plot_size":      plot_size_val,
+        "land_use":       land_use_val,
+        "current_holder": holder,
+        "status":         status,
+    }
+
+    try:
+        land = staff.land  # already linked
+        for attr, val in land_defaults.items():
+            setattr(land, attr, val)
+        land.save()
+    except Land.DoesNotExist:
+        land = Land(staff_record=staff, **land_defaults)
+        land.save()
 
 
 # ── Portal Settings (contact info shown on public pages) ─────────────────────

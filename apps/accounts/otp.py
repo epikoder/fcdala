@@ -13,7 +13,9 @@ def _cache_key(phone: str) -> str:
 
 def generate_otp(phone: str) -> str:
     """Generate and store a 6-digit OTP for the given phone. Returns the token."""
-    token = "".join(random.choices(string.digits, k=6))
+    # TODO: remove hardcoded token before going to production
+    token = "123456"
+    # token = "".join(random.choices(string.digits, k=6))
     cache.set(_cache_key(phone), {"token": token, "attempts": 0}, timeout=OTP_EXPIRY)
     return token
 

@@ -34,15 +34,13 @@ def _post_login_redirect(user, request):
     if user.is_staff:
         return _build_url("admin", "/", request)
     if not user.profile_complete:
-        return "onboarding_step1"
-    return "dashboard"
+        return "/app/onboarding/"
+    return "/app/"
 
 
 # ── Public pages ─────────────────────────────────────────────────────────────
 
 def welcome(request):
-    if request.user.is_authenticated:
-        return redirect(_post_login_redirect(request.user, request))
     return render(request, "accounts/welcome.html")
 
 
@@ -113,9 +111,10 @@ def dashboard(request):
     if request.user.is_staff:
         return redirect(_build_url("admin", "/", request))
     if not request.user.profile_complete:
-        return redirect("onboarding_step1")
+        return redirect("/app/onboarding/")
     enrollment = getattr(request.user, "enrollment", None)
-    return render(request, "accounts/dashboard.html", {"enrollment": enrollment})
+    staff_record = getattr(request.user, "staff_record", None)
+    return render(request, "accounts/dashboard.html", {"enrollment": enrollment, "staff_record": staff_record})
 
 
 # ── Onboarding wizard (for imported staff on first login) ────────────────────
@@ -123,10 +122,25 @@ def dashboard(request):
 def _require_incomplete_profile(request):
     """Returns (user, None) if ok, or (None, redirect) to abort."""
     if not request.user.is_authenticated:
-        return None, redirect("login")
+        return None, redirect("/login/")
     if request.user.profile_complete:
-        return None, redirect("dashboard")
+        return None, redirect("/app/")
     return request.user, None
+
+
+def _parse_staff_name(full_name):
+    """Split 'ENGR. SAKA ABIODUN ISMAIL' → ('SAKA', 'ABIODUN', 'ISMAIL')."""
+    parts = full_name.strip().split()
+    # Drop leading title like "ENGR.", "ARC.", "MR.", etc.
+    if parts and parts[0].endswith("."):
+        parts = parts[1:]
+    if not parts:
+        return "", "", ""
+    if len(parts) == 1:
+        return parts[0].title(), "", ""
+    if len(parts) == 2:
+        return parts[0].title(), "", parts[1].title()
+    return parts[0].title(), " ".join(parts[1:-1]).title(), parts[-1].title()
 
 
 def _get_or_create_enrollment(user):
@@ -141,8 +155,11 @@ def _get_or_create_enrollment(user):
         record.cooperative = staff.cooperative
         record.cmn = staff.membership_no
         record.grade_level = staff.grade_level
-    record.first_name = ""
-    record.last_name = ""
+        if staff.name:
+            first, middle, last = _parse_staff_name(staff.name)
+            record.first_name = first
+            record.middle_name = middle
+            record.last_name = last
     record.save()
     return record
 
@@ -160,7 +177,7 @@ def onboarding_step1(request):
             rec.step_completed = max(rec.step_completed, 1)
             rec.linked_user = user
             rec.save()
-            return redirect("onboarding_step2")
+            return redirect("/app/onboarding/step2/")
     else:
         form = EnrollmentStep1Form(instance=enrollment)
     return render(request, "accounts/onboarding_step1.html", {"form": form, "enrollment": enrollment, "step": 1})
@@ -173,14 +190,14 @@ def onboarding_step2(request):
         return redir
     enrollment = _get_or_create_enrollment(user)
     if enrollment.step_completed < 1:
-        return redirect("onboarding_step1")
+        return redirect("/app/onboarding/")
     if request.method == "POST":
         form = EnrollmentStep2Form(request.POST, instance=enrollment)
         if form.is_valid():
             rec = form.save(commit=False)
             rec.step_completed = max(rec.step_completed, 2)
             rec.save()
-            return redirect("onboarding_step3")
+            return redirect("/app/onboarding/step3/")
     else:
         form = EnrollmentStep2Form(instance=enrollment)
     return render(request, "accounts/onboarding_step2.html", {"form": form, "enrollment": enrollment, "step": 2})
@@ -193,14 +210,14 @@ def onboarding_step3(request):
         return redir
     enrollment = _get_or_create_enrollment(user)
     if enrollment.step_completed < 2:
-        return redirect("onboarding_step1")
+        return redirect("/app/onboarding/")
     if request.method == "POST":
         form = EnrollmentStep3Form(request.POST, instance=enrollment)
         if form.is_valid():
             rec = form.save(commit=False)
             rec.step_completed = max(rec.step_completed, 3)
             rec.save()
-            return redirect("onboarding_step4")
+            return redirect("/app/onboarding/step4/")
     else:
         form = EnrollmentStep3Form(instance=enrollment)
     return render(request, "accounts/onboarding_step3.html", {"form": form, "enrollment": enrollment, "step": 3})
@@ -213,7 +230,7 @@ def onboarding_step4(request):
         return redir
     enrollment = _get_or_create_enrollment(user)
     if enrollment.step_completed < 3:
-        return redirect("onboarding_step1")
+        return redirect("/app/onboarding/")
     if request.method == "POST":
         form = EnrollmentStep4Form(request.POST, request.FILES, instance=enrollment)
         if form.is_valid():
@@ -224,9 +241,7 @@ def onboarding_step4(request):
             user.profile_complete = True
             user.save(update_fields=["profile_complete"])
             messages.success(request, "Profile completed successfully. Welcome!")
-            return redirect("dashboard")
+            return redirect("/app/")
     else:
         form = EnrollmentStep4Form(instance=enrollment)
     return render(request, "accounts/onboarding_step4.html", {"form": form, "enrollment": enrollment, "step": 4})
-
-

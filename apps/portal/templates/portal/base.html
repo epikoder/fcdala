@@ -1,3 +1,5 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en" data-theme="govt">
 <head>
@@ -99,7 +101,8 @@
       <div class="px-5 py-5 border-b" style="border-color:rgba(255,255,255,0.08);">
         <a href="{% url 'portal_dashboard' %}" class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-full border border-yellow-400/60 flex items-center justify-center bg-white/10 shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/></svg>
+          	<img src="{% static 'images/logo.jpg' %}" alt="Logo" class="w-4 h-4 text-yellow-400"/>
+            <!--<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5zm0 7L3 14l9 5 9-5-9-5z"/></svg>-->
           </div>
           <div>
             <div class="font-extrabold text-white text-sm leading-tight">{{ PROJECT_CONFIG.PROJECT_NAME }}</div>

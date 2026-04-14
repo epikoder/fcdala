@@ -22,13 +22,27 @@
         <div class="flex items-start gap-3"><div class="w-7 h-7 rounded-full bg-yellow-400 text-yellow-900 flex items-center justify-center shrink-0 text-xs font-bold">4</div><div><p class="text-white text-sm font-semibold">Verification</p><p class="text-blue-300 text-xs">ID upload & photo capture</p></div></div>
       </div>
     </div>
+    <div class="relative mt-auto pt-8">
+      <a href="{% url 'logout' %}" class="flex items-center gap-2 text-blue-300 hover:text-white text-sm transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Sign out
+      </a>
+    </div>
   </div>
 
   <div class="flex-1 flex flex-col">
     <div class="px-6 lg:px-10 py-4 bg-white border-b flex items-center justify-between shadow-sm">
       <div class="lg:hidden font-bold text-sm" style="color:#0a2342;">{{ PROJECT_CONFIG.PROJECT_NAME }}</div>
       {% include "partials/enrollment_steps.html" with step=4 %}
-      <div class="text-xs text-gray-400 hidden lg:block">Step 4 of 4</div>
+      <div class="flex items-center gap-4">
+        <div class="text-xs text-gray-400 hidden lg:block">Step 4 of 4</div>
+        <a href="{% url 'logout' %}" class="lg:hidden text-xs text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Sign out
+        </a>
+      </div>
     </div>
     <div class="flex-1 px-6 lg:px-10 py-8">
       <div class="max-w-2xl mx-auto">
@@ -83,18 +97,45 @@
             </div>
           </div>
 
-          <!-- Face Capture: camera only -->
+          <!-- Face Capture: upload or camera -->
           <div class="mb-6 rounded-xl border" style="border-color:#d1d9e6;background:#fffdf5;overflow:hidden;">
-            <div class="p-4 border-b flex items-center gap-2" style="border-color:#d1d9e6;">
-              <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background:#fef3c7;">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <div class="p-4 border-b flex items-center justify-between" style="border-color:#d1d9e6;">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style="background:#fef3c7;">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold" style="color:#0a2342;">Passport Photo</p>
+                  <p class="text-xs text-gray-400">Clear, front-facing, no glasses</p>
+                </div>
               </div>
-              <div>
-                <p class="text-sm font-semibold" style="color:#0a2342;">Photo Capture</p>
-                <p class="text-xs text-gray-400">Live camera — clear, front-facing, no glasses</p>
+              <!-- Tab switcher -->
+              <div class="flex rounded-lg overflow-hidden border text-xs font-semibold" style="border-color:#d1d9e6;">
+                <button type="button" id="face-tab-upload" onclick="switchFaceTab('upload')"
+                  class="px-3 py-1.5 transition-colors" style="background:#e8f0fe;color:#1a3a6e;">Upload</button>
+                <button type="button" id="face-tab-camera" onclick="switchFaceTab('camera')"
+                  class="px-3 py-1.5 transition-colors border-l" style="background:#fff;color:#94a3b8;border-color:#d1d9e6;">Camera</button>
               </div>
             </div>
-            <div class="p-4 text-center">
+
+            <!-- Upload panel -->
+            <div id="face-panel-upload" class="p-6 text-center">
+              <div class="w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center" style="background:#fef3c7;">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </div>
+              <p class="text-sm font-semibold mb-1" style="color:#0a2342;">Upload Passport Photo</p>
+              <p class="text-xs text-gray-400 mb-3">PNG or JPG — max 5MB</p>
+              <div class="hidden">{{ form.face_capture }}</div>
+              <input type="file" id="face-upload-input" accept="image/*"
+                class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:text-white cursor-pointer"
+                style="--file-bg:linear-gradient(135deg,#0a2342,#1a3a6e);"
+                onchange="handleFaceUpload(this)" />
+              <img id="face-upload-preview" class="hidden w-40 h-40 rounded-full object-cover mx-auto mt-4 border-4" style="border-color:#e6c860;" alt="Photo preview" />
+              {% if form.face_capture.errors %}<p class="text-red-500 text-xs mt-2">{{ form.face_capture.errors.0 }}</p>{% endif %}
+            </div>
+
+            <!-- Camera panel -->
+            <div id="face-panel-camera" class="p-4 text-center hidden">
               <div id="face-start-prompt">
                 <p class="text-xs text-gray-500 mb-3">Click below to open your camera and take a photo.</p>
                 <button type="button" onclick="startFaceCamera()" class="px-5 py-2.5 rounded-lg text-sm font-bold text-white" style="background:linear-gradient(135deg,#0a2342,#1a3a6e);">Open Camera</button>
@@ -108,8 +149,6 @@
                 <img id="face-preview" class="w-full rounded-lg mb-3 object-cover mx-auto" style="max-height:260px;max-width:320px;" alt="Captured photo" />
                 <button type="button" onclick="retakePhoto()" class="px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color:#d1d9e6;color:#64748b;">Retake</button>
               </div>
-              <div class="hidden">{{ form.face_capture }}</div>
-              {% if form.face_capture.errors %}<p class="text-red-500 text-xs mt-2">{{ form.face_capture.errors.0 }}</p>{% endif %}
             </div>
           </div>
 
@@ -119,7 +158,7 @@
           </div>
 
           <div class="flex justify-between items-center pt-4 border-t">
-            <a href="{% url 'onboarding_step3' %}" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600">
+            <a href="/app/onboarding/step3/" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>Back
             </a>
             <button type="submit" class="inline-flex items-center gap-2 px-7 py-3 rounded-lg font-bold text-sm text-white shadow-lg hover:opacity-90"
@@ -170,11 +209,34 @@
           startIdCamera();
         }
         let faceStream = null;
+        function switchFaceTab(tab) {
+          const up = document.getElementById('face-panel-upload'), cam = document.getElementById('face-panel-camera');
+          const ut = document.getElementById('face-tab-upload'), ct = document.getElementById('face-tab-camera');
+          if (tab === 'upload') {
+            up.classList.remove('hidden'); cam.classList.add('hidden');
+            ut.style.cssText = 'background:#e8f0fe;color:#1a3a6e;'; ct.style.cssText = 'background:#fff;color:#94a3b8;';
+            if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
+          } else {
+            up.classList.add('hidden'); cam.classList.remove('hidden');
+            ut.style.cssText = 'background:#fff;color:#94a3b8;'; ct.style.cssText = 'background:#e8f0fe;color:#1a3a6e;';
+          }
+        }
+        function handleFaceUpload(input) {
+          const file = input.files[0];
+          if (!file) return;
+          const preview = document.getElementById('face-upload-preview');
+          preview.src = URL.createObjectURL(file);
+          preview.classList.remove('hidden');
+          // Copy to the hidden Django form field
+          const dt = new DataTransfer(); dt.items.add(file);
+          const inp = document.querySelector('input[name="face_capture"]');
+          if (inp) inp.files = dt.files;
+        }
         async function startFaceCamera() {
           document.getElementById('face-start-prompt').classList.add('hidden'); document.getElementById('face-camera-ui').classList.remove('hidden');
           const video = document.getElementById('face-video');
           try { faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); video.srcObject = faceStream; }
-          catch(e) { alert('Camera access denied.'); }
+          catch(e) { alert('Camera access denied or not available over HTTP. Please use the Upload option instead.'); document.getElementById('face-camera-ui').classList.add('hidden'); document.getElementById('face-start-prompt').classList.remove('hidden'); }
         }
         function capturePhoto() {
           const video = document.getElementById('face-video'), canvas = document.getElementById('face-canvas'), preview = document.getElementById('face-preview');

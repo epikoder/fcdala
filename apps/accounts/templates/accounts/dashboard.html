@@ -50,12 +50,61 @@
   </div>
   {% endif %}
 
-  <!-- Info notice -->
-  <div class="rounded-xl p-4 flex items-start gap-3 text-sm" style="background:#e8f0fe;border-left:4px solid #1a3a6e;">
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 mt-0.5" style="color:#1a3a6e;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+  <!-- Land Allocation -->
+  {% if staff_record and staff_record.plot_no %}
+  <div class="bg-white rounded-xl border shadow-sm overflow-hidden mb-5" style="border-color:#e5eaf2;">
+    <div class="px-5 py-3 border-b flex items-center gap-2" style="border-color:#e5eaf2;background:#f8fafc;">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color:#1a3a6e;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+      </svg>
+      <p class="text-sm font-semibold" style="color:#0a2342;">Land Allocation</p>
+    </div>
+    <div class="p-5 grid grid-cols-2 sm:grid-cols-3 gap-5">
+      <div>
+        <p class="text-xs font-medium mb-0.5" style="color:#94a3b8;">Plot No.</p>
+        <p class="text-sm font-bold font-mono" style="color:#0a2342;">{{ staff_record.plot_no|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium mb-0.5" style="color:#94a3b8;">Plot Size</p>
+        <p class="text-sm font-bold" style="color:#0a2342;">{{ staff_record.plot_size|default:"—" }} <span class="font-normal text-xs" style="color:#94a3b8;">sq m</span></p>
+      </div>
+      <div>
+        <p class="text-xs font-medium mb-0.5" style="color:#94a3b8;">Land Use</p>
+        <p class="text-sm font-bold" style="color:#0a2342;">{{ staff_record.land_use|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium mb-0.5" style="color:#94a3b8;">Street No.</p>
+        <p class="text-sm font-bold" style="color:#0a2342;">{{ staff_record.street_no|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium mb-0.5" style="color:#94a3b8;">House No.</p>
+        <p class="text-sm font-bold" style="color:#0a2342;">{{ staff_record.house_no|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium mb-0.5" style="color:#94a3b8;">Location</p>
+        <p class="text-sm font-bold" style="color:#0a2342;">{{ staff_record.location|default:"—" }}</p>
+      </div>
+    </div>
+    <div class="px-5 pb-4">
+      {% if staff_record.land %}
+      <a href="{% url 'land_verify' %}?ref={{ staff_record.land.verification_code }}" target="_blank"
+         class="inline-flex items-center gap-1.5 text-xs font-semibold transition-colors hover:underline" style="color:#1a3a6e;">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Verify this allocation on the public portal
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+      {% else %}
+      <p class="text-xs" style="color:#94a3b8;">Verification pending — land record not yet registered in the system.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-4 flex items-start gap-3 text-sm mb-5" style="background:#f8fafc;border:1px solid #e5eaf2;">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 mt-0.5" style="color:#94a3b8;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
       <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
     </svg>
-    <span style="color:#1a3a6e;">Land application features are coming soon. Contact <strong>{{ PROJECT_CONFIG.SUPPORT_EMAIL }}</strong> for assistance.</span>
+    <span style="color:#64748b;">No land allocation on record yet. Contact <strong>{{ PROJECT_CONFIG.SUPPORT_EMAIL }}</strong> for assistance.</span>
   </div>
+  {% endif %}
 </div>
 {% endblock %}
